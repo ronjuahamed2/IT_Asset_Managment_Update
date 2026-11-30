@@ -637,14 +637,24 @@ export default function SupportChatPage() {
                   <span>Loading user threads...</span>
                 </div>
               ) : filteredThreads.length === 0 ? (
-                <div className="p-8 text-center text-slate-400 space-y-1.5">
+                <div className="p-8 text-center text-slate-400 space-y-2.5">
                   <MessageSquare size={28} className="mx-auto opacity-40" />
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    No matching conversations
-                  </p>
-                  <p className="text-[11px]">
-                    Staff messages and error screenshots sent from the portal appear here automatically.
-                  </p>
+                  <div>
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                      No matching conversations
+                    </p>
+                    <p className="text-[11px] mt-0.5">
+                      Staff messages sent from the portal appear here, or you can start a chat directly.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsNewChatModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-mainetti-800 hover:bg-mainetti-900 text-white text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+                  >
+                    <UserPlus size={13} />
+                    <span>+ Start Chat with Staff</span>
+                  </button>
                 </div>
               ) : (
                 filteredThreads.map((t) => {

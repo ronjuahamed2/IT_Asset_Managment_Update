@@ -742,6 +742,37 @@ export async function mssqlAddDoc(
   const id = explicitId || crypto.randomUUID();
   const data = serializePayload(modelKey, payload, null, parentTicketId, true);
   data.id = id;
+
+  if (modelKey === "support_messages" && data.threadId) {
+    const prisma = getPrisma();
+    try {
+      const threadExists = await prisma.supportThread.findUnique({
+        where: { id: data.threadId },
+        select: { id: true },
+      });
+      if (!threadExists) {
+        const ownerEmail = data.ownerEmail || data.senderEmail || "user@mainetti.local";
+        await prisma.supportThread.create({
+          data: {
+            id: data.threadId,
+            ownerKey: String(ownerEmail).toLowerCase(),
+            ownerEmail: ownerEmail,
+            ownerName: data.senderName || "Portal User",
+            status: "Pending IT",
+            lastMessageText: (data.text || "[Error Screenshot]").slice(0, 1800),
+            lastSenderRole: data.senderRole || "user",
+            lastSenderName: data.senderName || "User",
+            lastMessageAt: new Date(),
+            unreadByIT: data.senderRole === "user" ? 1 : 0,
+            unreadByUser: data.senderRole === "it" ? 1 : 0,
+          },
+        });
+      }
+    } catch (err) {
+      console.warn("Auto-create SupportThread notice:", err);
+    }
+  }
+
   const created = await delegate.create({ data });
   return deserializeRow(modelKey, created);
 }

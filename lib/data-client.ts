@@ -217,11 +217,23 @@ export function query(colOrQuery: CollectionRef | QueryRef, ...constraints: Quer
 }
 
 function toFirestoreCollection(path: string) {
+  if (path === "support_threads") {
+    return (fsCollection as any)(firestoreDb, "software_licenses");
+  }
+  if (path === "support_messages") {
+    return (fsCollection as any)(firestoreDb, "tickets", "chat_inbox", "comments");
+  }
   const parts = path.split("/");
   return (fsCollection as any)(firestoreDb, ...parts);
 }
 
 function toFirestoreDoc(ref: DocRef) {
+  if (ref.collection === "support_threads") {
+    return (fsDoc as any)(firestoreDb, "software_licenses", ref.id);
+  }
+  if (ref.collection === "support_messages") {
+    return (fsDoc as any)(firestoreDb, "tickets", "chat_inbox", "comments", ref.id);
+  }
   const parts = [...ref.collection.split("/"), ref.id];
   return (fsDoc as any)(firestoreDb, ...parts);
 }
@@ -530,10 +542,22 @@ export function onSnapshot(
         }
       }, pollIntervalMs);
     } else {
+      const safeOnError = (err: any) => {
+        if (onError) {
+          try {
+            onError(err);
+          } catch {
+            // ignore
+          }
+        } else {
+          console.warn(`[Firestore listener notice on ${targetCol}]:`, err?.message || err);
+        }
+      };
+
       if (target.__kind === "doc") {
-        fsUnsub = fsOnSnapshot(toFirestoreDoc(target), onNext, onError);
+        fsUnsub = fsOnSnapshot(toFirestoreDoc(target), onNext, safeOnError);
       } else {
-        fsUnsub = fsOnSnapshot(toFirestoreQuery(target), onNext, onError);
+        fsUnsub = fsOnSnapshot(toFirestoreQuery(target), onNext, safeOnError);
       }
     }
   });

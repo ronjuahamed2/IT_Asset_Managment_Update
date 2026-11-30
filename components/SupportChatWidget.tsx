@@ -17,6 +17,7 @@ import {
   CheckCheck,
   Sparkles,
   Download,
+  UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -83,12 +84,35 @@ export default function SupportChatWidget() {
     name: string;
   } | null>(null);
 
+  // IT Staff In-Drawer New Chat states
+  const [isCreatingNewChat, setIsCreatingNewChat] = useState(false);
+  const [newChatEmail, setNewChatEmail] = useState("");
+  const [newChatName, setNewChatName] = useState("");
+  const [newChatInitialText, setNewChatInitialText] = useState("");
+  const [employees, setEmployees] = useState<any[]>([]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevUnreadRef = useRef<number | null>(null);
 
   const isOnFullChatPage =
     pathname === "/support-chat" || pathname.startsWith("/support-chat/");
+
+  // Subscribe to employees for IT directory picker
+  useEffect(() => {
+    if (!canUseChat || !isItStaff) {
+      setEmployees([]);
+      return;
+    }
+    const unsub = onSnapshot(
+      collection(db, "employees"),
+      (snap) => {
+        setEmployees(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      },
+      (err) => console.warn("Notice: employees snapshot:", err)
+    );
+    return () => unsub();
+  }, [canUseChat, isItStaff]);
 
   // Subscribe to threads (IT gets all threads; regular users get ONLY their own 1:1 thread doc)
   useEffect(() => {
@@ -280,7 +304,47 @@ export default function SupportChatWidget() {
     }
   };
 
-  const showConversationPane = !isItStaff || Boolean(activeThread);
+  const handleStartNewChatInDrawer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanEmail = newChatEmail.trim().toLowerCase();
+    const cleanName = newChatName.trim() || cleanEmail.split("@")[0] || "Staff";
+    const cleanText =
+      newChatInitialText.trim() ||
+      "Hello, IT Support is reaching out regarding your support inquiry.";
+
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      toast.error("Please enter a valid staff email address.");
+      return;
+    }
+
+    const tId = getSupportThreadId(cleanEmail, null);
+    setIsSending(true);
+    try {
+      await sendSupportChatMessage({
+        threadId: tId,
+        ownerEmail: cleanEmail,
+        ownerName: cleanName,
+        senderUid: userUid,
+        senderName: userName,
+        senderEmail: userEmail,
+        senderRole: "it",
+        text: cleanText,
+      });
+      setIsCreatingNewChat(false);
+      setNewChatEmail("");
+      setNewChatName("");
+      setNewChatInitialText("");
+      setSelectedThreadId(tId);
+      toast.info(`Started conversation with ${cleanName}`);
+    } catch (err: any) {
+      toast.error(err?.message || "Could not start new chat.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const showConversationPane =
+    (!isItStaff || Boolean(activeThread)) && !isCreatingNewChat;
 
   return (
     <>
@@ -297,10 +361,13 @@ export default function SupportChatWidget() {
               {/* Drawer Header */}
               <div className="bg-mainetti-900 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  {isItStaff && activeThread && (
+                  {isItStaff && (activeThread || isCreatingNewChat) && (
                     <button
                       type="button"
-                      onClick={() => setSelectedThreadId("")}
+                      onClick={() => {
+                        setSelectedThreadId("");
+                        setIsCreatingNewChat(false);
+                      }}
                       className="p-1 rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
                       aria-label="Back to IT Inbox"
                     >
@@ -313,14 +380,18 @@ export default function SupportChatWidget() {
                   <div className="min-w-0">
                     <h3 className="text-sm font-bold truncate leading-tight">
                       {isItStaff
-                        ? activeThread
+                        ? isCreatingNewChat
+                          ? "New Support Chat"
+                          : activeThread
                           ? activeThread.ownerName
                           : "IT Support Inbox"
                         : "IT Department Chat"}
                     </h3>
                     <p className="text-[11px] text-rose-100/80 truncate leading-tight">
                       {isItStaff
-                        ? activeThread
+                        ? isCreatingNewChat
+                          ? "Initiate chat with staff"
+                          : activeThread
                           ? activeThread.ownerEmail
                           : `${threads.length} user thread${threads.length === 1 ? "" : "s"}`
                         : "Private 1:1 channel with IT Support"}
@@ -328,7 +399,18 @@ export default function SupportChatWidget() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {isItStaff && !activeThread && !isCreatingNewChat && (
+                    <button
+                      type="button"
+                      onClick={() => setIsCreatingNewChat(true)}
+                      title="Start chat with staff"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      <UserPlus size={13} />
+                      <span>+ New</span>
+                    </button>
+                  )}
                   <Link
                     href="/support-chat"
                     onClick={() => setIsOpen(false)}
@@ -348,18 +430,131 @@ export default function SupportChatWidget() {
                 </div>
               </div>
 
+              {/* IT Staff In-Drawer New Chat Form */}
+              {isItStaff && isCreatingNewChat && (
+                <form
+                  onSubmit={handleStartNewChatInDrawer}
+                  className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60 dark:bg-slate-950/40"
+                >
+                  <div className="p-2.5 rounded-xl bg-mainetti-50/80 dark:bg-rose-950/30 border border-mainetti-100 dark:border-rose-900/40 flex items-center gap-2">
+                    <UserPlus size={16} className="text-mainetti-800 dark:text-rose-300 shrink-0" />
+                    <p className="text-[11px] text-slate-700 dark:text-slate-300">
+                      Initiate a private support chat with any staff member.
+                    </p>
+                  </div>
+
+                  {employees.length > 0 && (
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                        Select Employee (Directory)
+                      </label>
+                      <select
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (!val) return;
+                          const [em, nm] = val.split("|||");
+                          setNewChatEmail(em);
+                          setNewChatName(nm);
+                        }}
+                        className="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-slate-100 outline-none"
+                      >
+                        <option value="">-- Choose Employee --</option>
+                        {employees.map((emp) => (
+                          <option key={emp.id} value={`${emp.email}|||${emp.name}`}>
+                            {emp.name} ({emp.email}) - {emp.department || "Staff"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      Staff Email *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={newChatEmail}
+                      onChange={(e) => setNewChatEmail(e.target.value)}
+                      placeholder="employee@mainetti.com"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-mainetti-700"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      Staff Name
+                    </label>
+                    <input
+                      type="text"
+                      value={newChatName}
+                      onChange={(e) => setNewChatName(e.target.value)}
+                      placeholder="Employee Name"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-mainetti-700"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                      Initial Message *
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={newChatInitialText}
+                      onChange={(e) => setNewChatInitialText(e.target.value)}
+                      placeholder="Hello, IT Support is reaching out regarding..."
+                      className="w-full resize-none px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 outline-none focus:border-mainetti-700"
+                    />
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsCreatingNewChat(false)}
+                      className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSending || !newChatEmail.trim() || !newChatInitialText.trim()}
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-mainetti-800 hover:bg-mainetti-900 disabled:opacity-40 text-white text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      {isSending ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Send size={13} />
+                      )}
+                      <span>Send &amp; Start Chat</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
               {/* IT Staff Inbox Thread Picker */}
-              {isItStaff && !activeThread && (
+              {isItStaff && !activeThread && !isCreatingNewChat && (
                 <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                   {threads.length === 0 ? (
                     <div className="h-full flex flex-col items-center justify-center p-6 text-center text-slate-400">
-                      <MessageSquare size={28} className="mb-2 opacity-40" />
-                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-mainetti-800 dark:text-rose-300 flex items-center justify-center mb-3">
+                        <MessageSquare size={24} />
+                      </div>
+                      <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
                         No support chats yet
                       </p>
-                      <p className="text-[11px] mt-1">
-                        Incoming staff messages &amp; screenshots will appear here automatically.
+                      <p className="text-[11px] mt-1 text-slate-500 max-w-[240px]">
+                        Incoming staff messages will appear here automatically, or you can start a chat with any employee right now.
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => setIsCreatingNewChat(true)}
+                        className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mainetti-800 hover:bg-mainetti-900 text-white text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+                      >
+                        <UserPlus size={14} />
+                        <span>+ Start Chat with Staff</span>
+                      </button>
                     </div>
                   ) : (
                     threads.map((t) => {

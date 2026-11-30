@@ -314,8 +314,7 @@ export async function sendSupportChatMessage(params: SendChatMessageParams): Pro
     messagePayload.attachmentName = params.attachment.name.slice(0, 200);
   }
 
-  await addDoc(collection(db, "support_messages"), messagePayload);
-
+  // 1. Ensure parent thread exists FIRST to satisfy SQL foreign key constraints
   const threadRef = doc(db, "support_threads", params.threadId);
   const existingThreadSnap = await getDoc(threadRef);
   const nextStatus: SupportThreadStatus =
@@ -366,6 +365,9 @@ export async function sendSupportChatMessage(params: SendChatMessageParams): Pro
     };
     await setDoc(threadRef, newThreadPayload);
   }
+
+  // 2. Parent thread is guaranteed to exist in database; safely insert the child message
+  await addDoc(collection(db, "support_messages"), messagePayload);
 }
 
 export async function markSupportThreadRead(
