@@ -7,6 +7,12 @@ const nextConfig = (phase) => ({
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
   },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      config.cache = { type: "memory" };
+    }
+    return config;
+  },
 });
 
 export default nextConfig;

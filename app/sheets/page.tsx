@@ -1473,9 +1473,9 @@ export default function GoogleSheetsSyncPage() {
                 ))}
               </div>
 
-              <div className="overflow-x-auto max-h-80 rounded-2xl border border-gray-200">
+              <div className="overflow-x-auto max-h-80 overflow-y-auto rounded-2xl border border-gray-200">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-100/80 sticky top-0 border-b border-gray-200">
+                  <thead className="bg-gray-100/95 dark:bg-slate-900/95 backdrop-blur-xs sticky top-0 z-10 border-b border-gray-200">
                     <tr>
                       <th className="px-3 py-2.5 font-bold text-gray-500 text-[10px] uppercase w-12 text-center">#</th>
                       {importPreview.headers.map((h, i) => (

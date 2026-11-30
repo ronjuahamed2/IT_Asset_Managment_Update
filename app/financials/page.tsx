@@ -633,10 +633,10 @@ export default function Financials() {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto rounded-xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-950/60 border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Asset Details</th>
                   <th className="px-4 py-3">Purchase Date</th>
                   <th className="px-4 py-3">Useful Life</th>
@@ -708,10 +708,10 @@ export default function Financials() {
               <p className="text-xs text-gray-400 mt-0.5">Manage software license commitments, expiration calendars, and cost liabilities</p>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-slate-800">
+            <div className="overflow-x-auto max-h-[68vh] overflow-y-auto rounded-xl border border-gray-100 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-gray-50/80 dark:bg-slate-950/60 border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                  <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     <th className="px-4 py-3">Software / SaaS</th>
                     <th className="px-4 py-3">License Key</th>
                     <th className="px-4 py-3">Company</th>
@@ -773,10 +773,10 @@ export default function Financials() {
               <h3 className="text-base font-bold text-gray-900 dark:text-white">ISP Connectivity OpEx Schedule ({companyIsps.length})</h3>
               <p className="text-xs text-gray-400 mt-0.5">Active broadband, dedicated fiber, and backup link recurring charges</p>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-gray-100 dark:border-slate-800">
+            <div className="overflow-x-auto max-h-[68vh] overflow-y-auto rounded-xl border border-gray-100 dark:border-slate-800">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-gray-50/80 dark:bg-slate-950/60 border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                  <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                     <th className="px-4 py-3">ISP Provider</th>
                     <th className="px-4 py-3">Location</th>
                     <th className="px-4 py-3">Company</th>

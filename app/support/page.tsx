@@ -557,10 +557,10 @@ export default function HelpDeskPage() {
 
       {/* Help Desk Logs Table */}
       <Card className="border border-slate-200/80 dark:border-slate-800 shadow-2xs bg-white dark:bg-slate-900 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
           <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-800">
+            <thead className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+              <tr className="border-b border-slate-200/70 dark:border-slate-800">
                 <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Date</th>
                 <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Company</th>
                 <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Employee</th>

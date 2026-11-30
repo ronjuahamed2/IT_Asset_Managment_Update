@@ -756,10 +756,10 @@ export default function NetworkInfrastructurePage() {
             </Card>
           ) : (
             <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-gray-50/90 dark:bg-slate-950/60 border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                  <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                    <tr className="border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       <th className="px-5 py-3.5">Device Name &amp; Model</th>
                       <th className="px-5 py-3.5">Type &amp; VLAN</th>
                       <th className="px-5 py-3.5">Location &amp; Company</th>
@@ -886,10 +886,10 @@ export default function NetworkInfrastructurePage() {
             </Card>
           ) : (
             <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-gray-50/90 dark:bg-slate-950/60 border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                  <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                    <tr className="border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       <th className="px-5 py-3.5">Subnet Name &amp; CIDR</th>
                       <th className="px-5 py-3.5">VLAN ID &amp; Gateway</th>
                       <th className="px-5 py-3.5">Location &amp; Company</th>

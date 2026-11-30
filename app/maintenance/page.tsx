@@ -491,10 +491,10 @@ export default function MaintenancePage() {
       {activeTab === "maintenance" && (
         <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-gray-50/70 dark:bg-slate-950/60 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                  <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                     <th className="px-6 py-4">Device &amp; Serial</th>
                     <th className="px-6 py-4">Sister Concern</th>
                     <th className="px-6 py-4">Service Type</th>
@@ -616,10 +616,10 @@ export default function MaintenancePage() {
       {activeTab === "calendar" && (
         <div className="space-y-4">
           <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
               <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="bg-gray-50/70 dark:bg-slate-950/60 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                  <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                     <th className="px-6 py-4">Item &amp; Category</th>
                     <th className="px-6 py-4">Sister Concern</th>
                     <th className="px-6 py-4">Provider / Vendor</th>

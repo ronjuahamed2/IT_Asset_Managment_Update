@@ -934,9 +934,9 @@ export default function EmailSecurityInventory() {
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
                 <tr className="border-b border-gray-100 text-[11px] font-black uppercase tracking-wider text-gray-400">
                   <th className="py-3.5 px-3">Email Identity</th>
                   <th className="py-3.5 px-3">Employee &amp; Device</th>

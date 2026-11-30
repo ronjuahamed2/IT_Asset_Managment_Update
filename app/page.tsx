@@ -2430,9 +2430,9 @@ export default function Dashboard() {
 
               {recentTab === "tickets" ? (
                 recentTickets.length > 0 ? (
-                  <div className="overflow-x-auto -mx-5 px-5">
+                  <div className="overflow-x-auto max-h-80 overflow-y-auto -mx-5 px-5">
                     <table className="w-full text-left border-collapse">
-                      <thead>
+                      <thead className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
                         <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           <th className="py-2 pr-3 whitespace-nowrap">
                             Ticket #
@@ -2509,9 +2509,9 @@ export default function Dashboard() {
                   </div>
                 )
               ) : activities.length > 0 ? (
-                <div className="overflow-x-auto -mx-5 px-5">
+                <div className="overflow-x-auto max-h-80 overflow-y-auto -mx-5 px-5">
                   <table className="w-full text-left border-collapse">
-                    <thead>
+                    <thead className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
                       <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th className="py-2 pr-3">Asset</th>
                         <th className="py-2 pr-3 whitespace-nowrap">Action</th>

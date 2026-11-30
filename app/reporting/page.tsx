@@ -688,10 +688,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Hardware Assets Ledger Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredAssets.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Asset Name</th>
                   <th className="px-4 py-3">Serial / Tag</th>
                   <th className="px-4 py-3">Company</th>
@@ -739,10 +739,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Software &amp; SaaS Licenses Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredLicenses.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Software Name</th>
                   <th className="px-4 py-3">License Key</th>
                   <th className="px-4 py-3">Company</th>
@@ -784,10 +784,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Corporate SIM Cards &amp; Credit Limits Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredSims.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Mobile Number</th>
                   <th className="px-4 py-3">Operator</th>
                   <th className="px-4 py-3">Company</th>
@@ -835,10 +835,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Helpdesk Service Desk Tickets Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredTickets.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Ticket No</th>
                   <th className="px-4 py-3">Title</th>
                   <th className="px-4 py-3">Category</th>
@@ -884,10 +884,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Asset Maintenance &amp; Repair Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredMaintenance.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Asset Name</th>
                   <th className="px-4 py-3">Maintenance Type</th>
                   <th className="px-4 py-3">Scheduled Date</th>
@@ -927,10 +927,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Physical Floor Audit Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredAudits.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Audit ID</th>
                   <th className="px-4 py-3">Auditor Name</th>
                   <th className="px-4 py-3">Scanned Assets</th>
@@ -970,10 +970,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Digital Handover Slips &amp; Clearance Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredSlips.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Slip Number</th>
                   <th className="px-4 py-3">Employee Name</th>
                   <th className="px-4 py-3">Department</th>
@@ -1013,10 +1013,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Email Security &amp; MFA Compliance Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredEmails.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Email Address</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Employee Name</th>
@@ -1060,10 +1060,10 @@ export default function Reporting() {
             <h4 className="font-black text-gray-900 dark:text-white text-base">Branch Internet &amp; ISP Links Report</h4>
             <span className="text-xs font-bold text-gray-500">{filteredIsps.length} records</span>
           </div>
-          <div className="overflow-x-auto rounded-2xl border border-gray-100 dark:border-slate-800">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto print:max-h-none print:overflow-visible rounded-2xl border border-gray-100 dark:border-slate-800">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-[10px] font-black text-gray-400 uppercase tracking-wider">
                   <th className="px-4 py-3">Provider Name</th>
                   <th className="px-4 py-3">Location / Plant</th>
                   <th className="px-4 py-3">Bandwidth</th>

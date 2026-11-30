@@ -427,10 +427,10 @@ export default function UserManagement() {
         </div>
       ) : (
         <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-800">
+              <thead className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-slate-200/70 dark:border-slate-800">
                   <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">User Details</th>
                   <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Username</th>
                   <th className="px-5 py-3.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Password</th>

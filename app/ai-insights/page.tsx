@@ -404,10 +404,10 @@ function AIInsightsContent() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
                   <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                    <thead className="sticky top-0 z-10 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                      <tr className="border-b border-slate-200 dark:border-slate-700">
                         <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Asset &amp; Tag</th>
                         <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Category / Dept</th>
                         <th className="px-4 py-3 font-semibold text-slate-600 dark:text-slate-300">Age</th>

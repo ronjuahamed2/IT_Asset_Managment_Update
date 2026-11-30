@@ -807,10 +807,10 @@ export default function EmployeeList() {
         </div>
       ) : (
         <div className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/70 dark:bg-slate-800/80 border-b border-gray-100 dark:border-slate-800 text-gray-400 dark:text-slate-400">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-100 dark:border-slate-800 text-gray-400 dark:text-slate-400">
                   <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Employee Details</th>
                   <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Sister Concern / Company</th>
                   <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest">Department & Role</th>

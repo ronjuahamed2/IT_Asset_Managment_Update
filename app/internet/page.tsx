@@ -1301,10 +1301,10 @@ export default function InternetIspPage() {
             </Card>
           ) : (
             <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-gray-50/90 dark:bg-slate-950/60 border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                  <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                    <tr className="border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       <th className="px-5 py-3.5">ISP Provider &amp; Line</th>
                       <th className="px-5 py-3.5">Location &amp; Company</th>
                       <th className="px-5 py-3.5">Since / Renewal</th>
@@ -1499,9 +1499,9 @@ export default function InternetIspPage() {
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead>
+                  <thead className="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
                     <tr className="border-b border-gray-200 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-400">
                       <th className="py-2.5 pr-4">ISP Provider</th>
                       <th className="py-2.5 px-4 text-right">Lines</th>
@@ -1602,10 +1602,10 @@ export default function InternetIspPage() {
             </Card>
           ) : (
             <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-gray-50/90 dark:bg-slate-950/60 border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+                  <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+                    <tr className="border-b border-gray-200/70 dark:border-slate-800 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                       <th className="px-5 py-3.5">ISP &amp; Location</th>
                       <th className="px-5 py-3.5">Outage Window</th>
                       <th className="px-5 py-3.5">Duration</th>

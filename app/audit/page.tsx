@@ -626,9 +626,9 @@ export default function PhysicalAuditPage() {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase font-black text-[10px] tracking-wider">
+              <thead className="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-gray-100 text-gray-400 uppercase font-black text-[10px] tracking-wider sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-4">Asset Details</th>
                   <th className="px-6 py-4">Serial Number</th>
@@ -690,9 +690,9 @@ export default function PhysicalAuditPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase font-black text-[10px] tracking-wider">
+              <thead className="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-gray-100 text-gray-400 uppercase font-black text-[10px] tracking-wider sticky top-0 z-10">
                 <tr>
                   <th className="px-6 py-4">Asset Details</th>
                   <th className="px-6 py-4">Serial Number</th>

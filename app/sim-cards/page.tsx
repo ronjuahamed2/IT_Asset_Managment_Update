@@ -1505,10 +1505,10 @@ export default function SimCardsPage() {
         </div>
       ) : activeTab === "registry" ? (
         <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/70 border-b border-gray-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                   <th className="pl-4 pr-2 py-3.5 w-10">
                     <input
                       type="checkbox"
@@ -1785,10 +1785,10 @@ export default function SimCardsPage() {
       ) : (
         /* TAB 2: Monthly Billing & Over-Limit Tracker */
         <div className="bg-white dark:bg-slate-900 border border-gray-200/80 dark:border-slate-800 rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-[68vh] overflow-y-auto">
             <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/80 dark:bg-slate-800/70 border-b border-gray-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
+              <thead className="sticky top-0 z-10 bg-gray-50/95 dark:bg-slate-800/95 backdrop-blur-xs">
+                <tr className="border-b border-gray-200/80 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                   <th className="px-5 py-3.5">Month</th>
                   <th className="px-4 py-3.5">Mobile Number</th>
                   <th className="px-4 py-3.5">Employee &amp; Company</th>

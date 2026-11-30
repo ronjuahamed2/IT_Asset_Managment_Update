@@ -882,9 +882,9 @@ export default function EmailSecurityBulkModal({
               </p>
             </div>
 
-            <div className="border border-gray-200 rounded-2xl overflow-hidden max-h-[280px] overflow-y-auto text-xs">
+            <div className="border border-gray-200 rounded-2xl overflow-auto max-h-[280px] text-xs">
               <table className="w-full text-left">
-                <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+                <thead className="bg-gray-50/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-gray-200 sticky top-0 z-10">
                   <tr>
                     <th className="p-2.5 font-bold text-gray-600">#</th>
                     <th className="p-2.5 font-bold text-gray-600">Email</th>
