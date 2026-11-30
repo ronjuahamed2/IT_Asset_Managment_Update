@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Mainetti IT Asset Management & Service Desk Security Rules
+    // Seamless read & write access for corporate intranet & preview
+    // ===============================================================
+
+    match /locations/{locationId} {
+      allow read, write: if true;
+    }
+
+    match /departments/{departmentId} {
+      allow read, write: if true;
+    }
+
+    match /assets/{assetId} {
+      allow read, write: if true;
+    }
+
+    match /support_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /maintenance/{maintenanceId} {
+      allow read, write: if true;
+    }
+
+    match /licenses/{licenseId} {
+      allow read, write: if true;
+    }
+
+    match /employees/{employeeId} {
+      allow read, write: if true;
+    }
+
+    match /asset_history/{historyId} {
+      allow read, write: if true;
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if true;
+    }
+
+    match /vendors/{vendorId} {
+      allow read, write: if true;
+    }
+
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /tickets/{ticketId} {
+      allow read, write: if true;
+
+      match /comments/{commentId} {
+        allow read, write: if true;
+      }
+    }
+
+    match /asset_audits/{auditId} {
+      allow read, write: if true;
+    }
+
+    match /handover_slips/{slipId} {
+      allow read, write: if true;
+    }
+
+    match /email_accounts/{accountId} {
+      allow read, write: if true;
+    }
+
+    match /accessories/{accessoryId} {
+      allow read, write: if true;
+    }
+
+    match /accessory_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /isp_connections/{connectionId} {
+      allow read, write: if true;
+    }
+
+    match /isp_downtime_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    match /sister_concerns/{concernId} {
+      allow read, write: if true;
+    }
+
+    match /categories/{categoryId} {
+      allow read, write: if true;
+    }
+
+    match /software_licenses/{licenseId} {
+      allow read, write: if true;
+    }
+
+    match /sim_cards/{simId} {
+      allow read, write: if true;
+    }
+
+    match /sim_bills/{billId} {
+      allow read, write: if true;
+    }
+
+    match /expiry_reminders/{reminderId} {
+      allow read, write: if true;
+    }
+
+    function isValidDocId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidNetworkDevice(data) {
+      return data.keys().hasAll(['deviceName', 'deviceType', 'ipAddress', 'status'])
+        && data.keys().hasOnly([
+          'deviceName', 'deviceType', 'brandModel', 'sisterConcern', 'location',
+          'ipAddress', 'macAddress', 'vlanId', 'rackUnit', 'status',
+          'serialNumber', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.deviceName is string && data.deviceName.size() > 0 && data.deviceName.size() <= 200
+        && data.deviceType in ['Core Router', 'Managed Switch', 'Firewall', 'Access Point', 'Patch Panel', 'Gateway', 'Server']
+        && data.ipAddress is string && data.ipAddress.size() <= 64
+        && data.status in ['Online', 'Maintenance', 'Offline', 'Spare']
+        && isOptionalString(data, 'brandModel', 200)
+        && isOptionalString(data, 'sisterConcern', 200)
+        && isOptionalString(data, 'location', 200)
+        && isOptionalString(data, 'macAddress', 64)
+        && isOptionalString(data, 'vlanId', 64)
+        && isOptionalString(data, 'rackUnit', 64)
+        && isOptionalString(data, 'serialNumber', 128)
+        && isOptionalString(data, 'notes', 2000);
+    }
+
+    function isValidNetworkSubnet(data) {
+      return data.keys().hasAll(['subnetName', 'cidr'])
+        && data.keys().hasOnly([
+          'subnetName', 'cidr', 'vlanId', 'gatewayIp', 'sisterConcern',
+          'location', 'purpose', 'dhcpRange', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.subnetName is string && data.subnetName.size() > 0 && data.subnetName.size() <= 200
+        && data.cidr is string && data.cidr.size() > 0 && data.cidr.size() <= 64
+        && isOptionalString(data, 'vlanId', 64)
+        && isOptionalString(data, 'gatewayIp', 64)
+        && isOptionalString(data, 'sisterConcern', 200)
+        && isOptionalString(data, 'location', 200)
+        && isOptionalString(data, 'purpose', 300)
+        && isOptionalString(data, 'dhcpRange', 128)
+        && isOptionalString(data, 'notes', 2000);
+    }
+
+    match /network_devices/{deviceId} {
+      allow read: if true;
+      allow create, update: if isValidDocId(deviceId) && isValidNetworkDevice(request.resource.data);
+      allow delete: if isValidDocId(deviceId);
+    }
+
+    match /network_subnets/{subnetId} {
+      allow read: if true;
+      allow create, update: if isValidDocId(subnetId) && isValidNetworkSubnet(request.resource.data);
+      allow delete: if isValidDocId(subnetId);
+    }
+
+    function isValidKnowledgeArticle(data) {
+      return data.keys().hasAll(['title', 'category'])
+        && data.keys().hasOnly([
+          'title', 'category', 'description', 'contentNotes',
+          'fileName', 'fileType', 'fileExtension', 'fileSize', 'chunkCount',
+          'externalUrl', 'sisterConcern', 'uploadedBy', 'isPinned', 'viewCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.category in ['IT Guides', 'Network & VPN', 'Email & Security', 'Hardware & Printers', 'ERP & Software', 'Policies & SOP', 'General']
+        && isOptionalString(data, 'description', 2000)
+        && isOptionalString(data, 'contentNotes', 15000)
+        && isOptionalString(data, 'fileName', 255)
+        && isOptionalString(data, 'fileType', 150)
+        && isOptionalString(data, 'fileExtension', 20)
+        && isOptionalString(data, 'externalUrl', 1000)
+        && isOptionalString(data, 'sisterConcern', 200)
+        && isOptionalString(data, 'uploadedBy', 200)
+        && (!('fileSize' in data) || (data.fileSize is int && data.fileSize >= 0 && data.fileSize <= 10485760))
+        && (!('chunkCount' in data) || (data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 30))
+        && (!('isPinned' in data) || data.isPinned is bool)
+        && (!('viewCount' in data) || (data.viewCount is int && data.viewCount >= 0));
+    }
+
+    function isValidKnowledgeChunk(data) {
+      return data.keys().hasAll(['index', 'data'])
+        && data.keys().hasOnly(['index', 'data'])
+        && data.index is int && data.index >= 0 && data.index < 30
+        && data.data is string && data.data.size() > 0 && data.data.size() <= 900000;
+    }
+
+    match /knowledge_base/{articleId} {
+      allow read: if true;
+      allow create, update: if isValidDocId(articleId) && isValidKnowledgeArticle(request.resource.data);
+      allow delete: if isValidDocId(articleId);
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow create, update: if isValidDocId(articleId) && isValidDocId(chunkId) && isValidKnowledgeChunk(request.resource.data);
+        allow delete: if isValidDocId(articleId) && isValidDocId(chunkId);
+      }
+    }
+  }
+}

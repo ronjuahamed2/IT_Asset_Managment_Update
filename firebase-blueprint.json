@@ -1,0 +1,579 @@
+{
+  "entities": {
+    "Asset": {
+      "title": "Asset",
+      "description": "An IT asset like a laptop, monitor, or server.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["Purchased", "Deployed", "In Repair", "Damaged / Store", "Archived"] },
+        "location": { "type": "string" },
+        "purchaseDate": { "type": "string", "format": "date-time" },
+        "purchaseCost": { "type": "number" },
+        "vendor": { "type": "string" },
+        "category": { "type": "string" },
+        "warrantyExpiry": { "type": "string", "format": "date-time" },
+        "depreciationLife": { "type": "integer" },
+        "employeeId": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "hostName": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "macAddress": { "type": "string" },
+        "rackPort": { "type": "string" },
+        "notes": { "type": "string" },
+        "lastAuditedAt": { "type": "string", "format": "date-time" },
+        "auditedBy": { "type": "string" },
+        "auditCondition": { "type": "string" },
+        "auditNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "status", "location", "purchaseDate", "purchaseCost", "vendor", "category", "warrantyExpiry"]
+    },
+    "SupportLog": {
+      "title": "SupportLog",
+      "description": "A log of support issues related to an asset.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "issue": { "type": "string" },
+        "solution": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetId", "employeeName", "issue", "status"]
+    },
+    "Maintenance": {
+      "title": "Maintenance",
+      "description": "Maintenance records for an asset.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "maintenanceType": { "type": "string" },
+        "status": { "type": "string", "enum": ["Scheduled", "In Progress", "Completed", "Cancelled"] },
+        "scheduledDate": { "type": "string", "format": "date-time" },
+        "completedDate": { "type": "string", "format": "date-time" },
+        "cost": { "type": "number" },
+        "notes": { "type": "string" },
+        "performedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetId", "maintenanceType", "status", "scheduledDate"]
+    },
+    "SoftwareLicense": {
+      "title": "SoftwareLicense",
+      "description": "A software license record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "licenseKey": { "type": "string" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "complianceStatus": { "type": "string", "enum": ["Compliant", "Non-Compliant", "Expiring Soon"] },
+        "cost": { "type": "number" },
+        "installations": { "type": "integer" },
+        "sisterConcern": {
+          "type": "string",
+          "description": "Sister concern or company this software license belongs to"
+        },
+        "assignmentType": {
+          "type": "string",
+          "enum": ["user", "device", "both"],
+          "description": "Whether this license is assigned to users, hardware devices (e.g. Firewall, Server), or both"
+        },
+        "assignedUsers": {
+          "type": "array",
+          "description": "List of employees assigned to this software license"
+        },
+        "assignedAssets": {
+          "type": "array",
+          "description": "List of hardware assets/devices (e.g. Firewall, Server, Laptop) assigned to this license"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "licenseKey", "expiryDate", "complianceStatus", "cost", "maxInstallations"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "An employee record.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "designation": { "type": "string" },
+        "department": { "type": "string" },
+        "location": { "type": "string" },
+        "lineManagerName": { "type": "string" },
+        "lineManagerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "On Leave"] },
+        "joiningDate": { "type": "string", "format": "date-time" },
+        "inactiveDate": { "type": "string", "format": "date-time" },
+        "offboardingNote": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "lastHandoverSignedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "department", "status"]
+    },
+    "AssetHistory": {
+      "title": "AssetHistory",
+      "description": "History of asset check-ins and check-outs.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "action": { "type": "string", "enum": ["Check-in", "Check-out"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetId", "employeeId", "action", "timestamp"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global application settings.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "portalSubtitle": { "type": "string" },
+        "divisionName": { "type": "string" },
+        "currency": { "type": "string" },
+        "dateFormat": { "type": "string" },
+        "timezone": { "type": "string" },
+        "emailNotifications": { "type": "boolean" },
+        "lowStockAlerts": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "autoBackup": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "currency", "dateFormat", "timezone"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "A physical location.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "An organizational department.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "A third-party vendor.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "contactName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "website": { "type": "string" },
+        "address": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "User": {
+      "title": "User",
+      "description": "An application user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Manager", "IT Support", "User", "Viewer"] },
+        "permissions": {
+          "type": "string",
+          "description": "JSON-serialized v2 Read/View/Edit module permission matrix or legacy string array"
+        },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "twoFactorEnabled": { "type": "boolean" },
+        "twoFactorMethod": { "type": "string" },
+        "twoFactorSecret": { "type": "string" },
+        "twoFactorBackupCodes": { "type": "array" },
+        "twoFactorEnabledAt": { "type": "string", "format": "date-time" },
+        "passwordUpdatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role", "status"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "A support ticket in the ticketing system.",
+      "type": "object",
+      "properties": {
+        "ticketNumber": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Hardware", "Software", "Network", "Access", "Maintenance", "General"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "On Hold", "Resolved", "Closed"] },
+        "requesterName": { "type": "string" },
+        "requesterEmail": { "type": "string" },
+        "requesterDepartment": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "assetId": { "type": "string" },
+        "assetName": { "type": "string" },
+        "resolutionNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "priority", "status", "requesterName"]
+    },
+    "TicketComment": {
+      "title": "TicketComment",
+      "description": "A comment or activity note on a ticket.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "message": { "type": "string" },
+        "isInternal": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "message"]
+    },
+    "AssetAudit": {
+      "title": "AssetAudit",
+      "description": "A physical inventory audit verification event.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "assetName": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "auditedBy": { "type": "string" },
+        "condition": { "type": "string", "enum": ["Good / Intact", "Minor Wear", "Needs Maintenance", "Damaged", "Missing"] },
+        "locationVerified": { "type": "string" },
+        "notes": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "auditedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetId", "serialNumber", "condition"]
+    },
+    "HandoverSlip": {
+      "title": "HandoverSlip",
+      "description": "A digitally signed asset & software handover receipt.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "employeeEmail": { "type": "string" },
+        "department": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "assetsCount": { "type": "integer" },
+        "licensesCount": { "type": "integer" },
+        "signatureDataUrl": { "type": "string" },
+        "signerName": { "type": "string" },
+        "notes": { "type": "string" },
+        "signedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "employeeName", "signatureDataUrl"]
+    },
+    "EmailAccount": {
+      "title": "EmailAccount",
+      "description": "Corporate email identity tracked with Duo MFA and Cynet security status.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["User Mailbox", "Shared Mailbox", "Group / Alias", "Service Account"] },
+        "provider": { "type": "string" },
+        "licensePlan": { "type": "string" },
+        "monthlyCost": { "type": "number" },
+        "quotaGB": { "type": "number" },
+        "accountStatus": { "type": "string", "enum": ["Active", "Suspended", "Archive"] },
+        "sisterConcern": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "employeeStatus": { "type": "string" },
+        "department": { "type": "string" },
+        "linkedAssetId": { "type": "string" },
+        "linkedAssetName": { "type": "string" },
+        "duoStatus": { "type": "string", "enum": ["Enrolled", "Pending", "Bypass", "Not Enrolled"] },
+        "duoMethod": { "type": "string" },
+        "duoDevice": { "type": "string" },
+        "duoLastSync": { "type": "string" },
+        "hardwareTokenType": { "type": "string" },
+        "hardwareTokenSerial": { "type": "string" },
+        "cynetStatus": { "type": "string", "enum": ["Protected", "Pending", "Outdated", "Unprotected"] },
+        "cynetPolicy": { "type": "string" },
+        "cynetLastCheck": { "type": "string" },
+        "vpnStatus": { "type": "string", "enum": ["Enrolled", "Pending", "Revoked", "Not Enrolled"] },
+        "vpnClient": { "type": "string" },
+        "vpnProfile": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "provider", "accountStatus", "duoStatus", "cynetStatus"]
+    },
+    "Accessory": {
+      "title": "Accessory",
+      "description": "Quantity-tracked IT and network accessories or consumables.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "category": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "location": { "type": "string" },
+        "totalQty": { "type": "integer" },
+        "issuedQty": { "type": "integer" },
+        "minStockLevel": { "type": "integer" },
+        "unitCost": { "type": "number" },
+        "vendor": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "totalQty", "minStockLevel"]
+    },
+    "AccessoryLog": {
+      "title": "AccessoryLog",
+      "description": "Issue, return, or restock movement for an accessory SKU.",
+      "type": "object",
+      "properties": {
+        "accessoryId": { "type": "string" },
+        "accessoryName": { "type": "string" },
+        "action": { "type": "string", "enum": ["Issue", "Return", "Restock"] },
+        "quantity": { "type": "integer" },
+        "issuedTo": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "notes": { "type": "string" },
+        "performedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accessoryId", "action", "quantity"]
+    },
+    "IspConnection": {
+      "title": "IspConnection",
+      "description": "Office/branch internet service provider connection, contract dates, technical details, and monthly billing.",
+      "type": "object",
+      "properties": {
+        "providerName": { "type": "string" },
+        "connectionLabel": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "location": { "type": "string" },
+        "role": { "type": "string", "enum": ["Primary", "Backup / Failover", "Dedicated P2P"] },
+        "connectionType": { "type": "string" },
+        "bandwidth": { "type": "string" },
+        "publicIp": { "type": "string" },
+        "gatewayIp": { "type": "string" },
+        "circuitId": { "type": "string" },
+        "routerMac": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "contractExpiry": { "type": "string", "format": "date-time" },
+        "monthlyCost": { "type": "number" },
+        "slaTargetPercent": { "type": "number" },
+        "nocPhone": { "type": "string" },
+        "nocEmail": { "type": "string" },
+        "accountManager": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Down", "Suspended", "Disconnected"] },
+        "activeOutageId": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerName", "location", "startDate", "status"]
+    },
+    "IspDowntimeLog": {
+      "title": "IspDowntimeLog",
+      "description": "Downtime and outage incident history for an ISP connection.",
+      "type": "object",
+      "properties": {
+        "connectionId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "connectionLabel": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "location": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "restoredAt": { "type": "string", "format": "date-time" },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["Ongoing", "Resolved"] },
+        "cause": { "type": "string" },
+        "ispTicketNo": { "type": "string" },
+        "notes": { "type": "string" },
+        "loggedBy": { "type": "string" },
+        "restoredBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["connectionId", "providerName", "startedAt", "status"]
+    },
+    "SimCard": {
+      "title": "SimCard",
+      "description": "Corporate SIM card registry with operator, credit limit, and employee assignment.",
+      "type": "object",
+      "properties": {
+        "mobileNumber": { "type": "string" },
+        "operator": { "type": "string", "enum": ["Grameenphone", "Robi", "Banglalink", "Airtel", "Teletalk"] },
+        "simSerial": { "type": "string" },
+        "planType": { "type": "string", "enum": ["Postpaid", "Prepaid", "Corporate Bundle"] },
+        "packageName": { "type": "string" },
+        "creditLimit": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "In Stock", "Suspended", "Lost / Replaced", "Returned"] },
+        "sisterConcern": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "employeeEmail": { "type": "string" },
+        "department": { "type": "string" },
+        "designation": { "type": "string" },
+        "issuedDate": { "type": "string", "format": "date-time" },
+        "returnedDate": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mobileNumber", "operator", "creditLimit", "status"]
+    },
+    "SimBill": {
+      "title": "SimBill",
+      "description": "Monthly corporate SIM billing and credit limit overage tracking.",
+      "type": "object",
+      "properties": {
+        "simId": { "type": "string" },
+        "mobileNumber": { "type": "string" },
+        "operator": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "sisterConcern": { "type": "string" },
+        "billingMonth": { "type": "string" },
+        "creditLimit": { "type": "number" },
+        "billedAmount": { "type": "number" },
+        "excessAmount": { "type": "number" },
+        "excessHandling": { "type": "string", "enum": ["Within Limit", "Pending Review", "Employee Deduction", "Company Approved"] },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Unpaid", "Deducted"] },
+        "invoiceNo": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["simId", "mobileNumber", "billingMonth", "billedAmount"]
+    },
+    "NetworkDevice": {
+      "title": "NetworkDevice",
+      "description": "Core network hardware such as routers, managed switches, firewalls, access points, gateways, and servers.",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string", "maxLength": 200 },
+        "deviceType": { "type": "string", "enum": ["Core Router", "Managed Switch", "Firewall", "Access Point", "Patch Panel", "Gateway", "Server"] },
+        "brandModel": { "type": "string", "maxLength": 200 },
+        "sisterConcern": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 200 },
+        "ipAddress": { "type": "string", "maxLength": 64 },
+        "macAddress": { "type": "string", "maxLength": 64 },
+        "vlanId": { "type": "string", "maxLength": 64 },
+        "rackUnit": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Online", "Maintenance", "Offline", "Spare"] },
+        "serialNumber": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceName", "deviceType", "ipAddress", "status"]
+    },
+    "IpSubnet": {
+      "title": "IpSubnet",
+      "description": "IPAM subnet and VLAN allocation record.",
+      "type": "object",
+      "properties": {
+        "subnetName": { "type": "string", "maxLength": 200 },
+        "cidr": { "type": "string", "maxLength": 64 },
+        "vlanId": { "type": "string", "maxLength": 64 },
+        "gatewayIp": { "type": "string", "maxLength": 64 },
+        "sisterConcern": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 200 },
+        "purpose": { "type": "string", "maxLength": 300 },
+        "dhcpRange": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subnetName", "cidr"]
+    },
+    "KnowledgeArticle": {
+      "title": "KnowledgeArticle",
+      "description": "IT tutorial or SOP guide metadata with optional uploaded PDF/DOC file stored in chunks.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["IT Guides", "Network & VPN", "Email & Security", "Hardware & Printers", "ERP & Software", "Policies & SOP", "General"] },
+        "description": { "type": "string", "maxLength": 2000 },
+        "contentNotes": { "type": "string", "maxLength": 15000 },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "fileType": { "type": "string", "maxLength": 150 },
+        "fileExtension": { "type": "string", "maxLength": 20 },
+        "fileSize": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "externalUrl": { "type": "string", "maxLength": 1000 },
+        "sisterConcern": { "type": "string", "maxLength": 200 },
+        "uploadedBy": { "type": "string", "maxLength": 200 },
+        "isPinned": { "type": "boolean" },
+        "viewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category"]
+    },
+    "KnowledgeChunk": {
+      "title": "KnowledgeChunk",
+      "description": "Base64 file data chunk belonging to a KnowledgeArticle attachment.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "integer" },
+        "data": { "type": "string", "maxLength": 900000 }
+      },
+      "required": ["index", "data"]
+    }
+  },
+  "firestore": {
+    "/assets/{assetId}": { "schema": "Asset", "description": "Collection of IT assets." },
+    "/support_logs/{logId}": { "schema": "SupportLog", "description": "Collection of support logs." },
+    "/maintenance/{maintenanceId}": { "schema": "Maintenance", "description": "Collection of maintenance records." },
+    "/licenses/{licenseId}": { "schema": "SoftwareLicense", "description": "Collection of software licenses." },
+    "/employees/{employeeId}": { "schema": "Employee", "description": "Collection of employees." },
+    "/asset_history/{historyId}": { "schema": "AssetHistory", "description": "Collection of asset history records." },
+    "/asset_audits/{auditId}": { "schema": "AssetAudit", "description": "Collection of physical asset verification audits." },
+    "/handover_slips/{slipId}": { "schema": "HandoverSlip", "description": "Collection of digitally signed employee handover receipts." },
+    "/email_accounts/{accountId}": { "schema": "EmailAccount", "description": "Collection of corporate email accounts with Duo MFA and Cynet Security tracking." },
+    "/accessories/{accessoryId}": { "schema": "Accessory", "description": "Collection of quantity-tracked IT & network accessories." },
+    "/accessory_logs/{logId}": { "schema": "AccessoryLog", "description": "Movement logs for accessories and consumables." },
+    "/isp_connections/{connectionId}": { "schema": "IspConnection", "description": "Collection of branch ISP internet connections." },
+    "/isp_downtime_logs/{logId}": { "schema": "IspDowntimeLog", "description": "Downtime and outage history logs for ISP connections." },
+    "/sim_cards/{simId}": { "schema": "SimCard", "description": "Corporate SIM registry, employee assignments, and credit limits." },
+    "/sim_bills/{billId}": { "schema": "SimBill", "description": "Monthly corporate SIM billing and credit limit overage logs." },
+    "/network_devices/{deviceId}": { "schema": "NetworkDevice", "description": "Collection of network infrastructure devices (routers, switches, firewalls, APs)." },
+    "/network_subnets/{subnetId}": { "schema": "IpSubnet", "description": "Collection of IPAM subnets and VLAN allocations." },
+    "/knowledge_base/{articleId}": { "schema": "KnowledgeArticle", "description": "IT tutorials, PDF/DOC manuals, and SOP guides." },
+    "/knowledge_base/{articleId}/chunks/{chunkId}": { "schema": "KnowledgeChunk", "description": "Chunked binary data for uploaded PDF/DOC tutorial attachments." },
+    "/settings/{settingId}": { "schema": "SystemSettings", "description": "Global settings document." },
+    "/locations/{locationId}": { "schema": "Location", "description": "Collection of locations." },
+    "/departments/{departmentId}": { "schema": "Department", "description": "Collection of departments." },
+    "/vendors/{vendorId}": { "schema": "Vendor", "description": "Collection of vendors." },
+    "/users/{userId}": { "schema": "User", "description": "Collection of application users." },
+    "/tickets/{ticketId}": { "schema": "Ticket", "description": "Collection of support tickets." },
+    "/tickets/{ticketId}/comments/{commentId}": { "schema": "TicketComment", "description": "Comments on a support ticket." }
+  }
+}

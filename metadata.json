@@ -1,0 +1,5 @@
+{
+  "name": "IT Asset Management (ITAM) Pro",
+  "description": "A comprehensive full-stack IT Asset Management system for tracking hardware, software licenses, employee assignments, and financials.",
+  "requestFramePermissions": []
+}

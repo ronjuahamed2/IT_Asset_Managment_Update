@@ -1,0 +1,626 @@
+// Prisma Schema for Microsoft SQL Server (MS SQL) Local / IIS Hosting
+// Mainetti Bangladesh - IT Asset & Operations Management System
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Sister Concern / Multi-Tenant Company
+model SisterConcern {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String?
+  location  String?
+  industry  String?
+  isDefault Boolean  @default(false)
+  extraJson String?  @db.NVarChar(Max)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets         Asset[]
+  employees      Employee[]
+  licenses       SoftwareLicense[]
+  tickets        Ticket[]
+  emailAccounts  EmailAccount[]
+  accessories    Accessory[]
+  ispConnections IspConnection[]
+  simCards       SimCard[]
+
+  @@map("sister_concerns")
+}
+
+// 2. Hardware Category
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String?
+  description String?  @db.NVarChar(Max)
+  extraJson   String?  @db.NVarChar(Max)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("categories")
+}
+
+// 3. Office Department
+model Department {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String?
+  head      String?
+  budget    Float?
+  extraJson String?  @db.NVarChar(Max)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("departments")
+}
+
+// 4. Physical Branch / Office Location
+model Location {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  code      String?
+  address   String?  @db.NVarChar(Max)
+  city      String?
+  country   String?  @default("Bangladesh")
+  extraJson String?  @db.NVarChar(Max)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("locations")
+}
+
+// 5. Hardware & Service Vendor / Supplier
+model Vendor {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  contactName   String?
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?  @db.NVarChar(Max)
+  website       String?
+  notes         String?  @db.NVarChar(Max)
+  extraJson     String?  @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  assets Asset[]
+
+  @@map("vendors")
+}
+
+// 6. System User, Credentials & TOTP 2FA
+model User {
+  id                   String    @id @default(uuid())
+  name                 String
+  username             String?
+  email                String    @unique
+  password             String?
+  passwordHash         String?
+  role                 String    @default("User") // Admin, Manager, IT Support, Technician, User
+  permissions          String?   @db.NVarChar(Max)
+  status               String    @default("Active")
+  twoFactorEnabled     Boolean   @default(false)
+  twoFactorMethod      String?   @default("totp")
+  twoFactorSecret      String?
+  twoFactorBackupCodes String?   @db.NVarChar(Max)
+  twoFactorEnabledAt   DateTime?
+  passwordUpdatedAt    DateTime?
+  extraJson            String?   @db.NVarChar(Max)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([username])
+  @@map("users")
+}
+
+// 7. Company Employee
+model Employee {
+  id                   String         @id @default(uuid())
+  employeeId           String?
+  name                 String
+  email                String         @unique
+  phone                String?
+  designation          String?        @default("Staff Member")
+  department           String
+  location             String?
+  status               String         @default("Active") // Active, On Leave, Inactive
+  sisterConcern        String?
+  assetsJson           String?        @db.NVarChar(Max)
+  licensesJson         String?        @db.NVarChar(Max)
+  joiningDate          DateTime?
+  inactiveDate         DateTime?
+  offboardingNote      String?        @db.NVarChar(Max)
+  lastHandoverSignedAt DateTime?
+  extraJson            String?        @db.NVarChar(Max)
+  sisterConcernId      String?
+  sisterConcernRel     SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  assets        Asset[]
+  tickets       Ticket[]
+  handoverSlips HandoverSlip[]
+  emailAccounts EmailAccount[]
+  simCards      SimCard[]
+
+  @@index([employeeId])
+  @@map("employees")
+}
+
+// 8. Physical Hardware Asset
+model Asset {
+  id               String         @id @default(uuid())
+  name             String
+  serialNumber     String?
+  category         String
+  status           String         @default("Purchased") // Purchased, Deployed, In Repair, Damaged / Store, Archived
+  location         String?
+  sisterConcern    String?
+  vendor           String?
+  vendorName       String?
+  purchaseDate     DateTime?
+  warrantyExpiry   DateTime?
+  purchaseCost     Float?         @default(0.0)
+  depreciationLife Int?           @default(5)
+  notes            String?        @db.NVarChar(Max)
+  hostName         String?
+  ipAddress        String?
+  macAddress       String?
+  rackPort         String?
+  assignedAt       DateTime?
+  lastAuditedAt    DateTime?
+  auditedBy        String?
+  auditCondition   String?
+  auditNotes       String?        @db.NVarChar(Max)
+  extraJson        String?        @db.NVarChar(Max)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  vendorId  String?
+  vendorRel Vendor? @relation(fields: [vendorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  maintenance   MaintenanceRecord[]
+  supportLogs   SupportLog[]
+  tickets       Ticket[]
+  history       AssetHistory[]
+  audits        AssetAudit[]
+  emailAccounts EmailAccount[]
+
+  @@index([serialNumber])
+  @@map("assets")
+}
+
+// 9. Software License & Subscription
+model SoftwareLicense {
+  id               String         @id @default(uuid())
+  name             String
+  licenseKey       String?
+  vendor           String?
+  complianceStatus String?        @default("Compliant")
+  seatsTotal       Int            @default(1)
+  seatsUsed        Int            @default(0)
+  maxInstallations Int?           @default(1)
+  installations    Int?           @default(0)
+  assignedUsers    String?        @db.NVarChar(Max) // JSON array of assigned users
+  cost             Float?         @default(0.0)
+  purchaseDate     DateTime?
+  expiryDate       DateTime?
+  status           String         @default("Active")
+  sisterConcern    String?
+  notes            String?        @db.NVarChar(Max)
+  extraJson        String?        @db.NVarChar(Max)
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@map("software_licenses")
+}
+
+// 10. Hardware Maintenance & Servicing Record
+model MaintenanceRecord {
+  id              String    @id @default(uuid())
+  issue           String?   @db.NVarChar(Max)
+  maintenanceType String?
+  assetName       String?
+  sisterConcern   String?
+  scheduledDate   DateTime?
+  completedDate   DateTime?
+  cost            Float?    @default(0.0)
+  technician      String?
+  performedBy     String?
+  status          String    @default("Scheduled") // Scheduled, In Progress, Completed, Cancelled
+  notes           String?   @db.NVarChar(Max)
+  extraJson       String?   @db.NVarChar(Max)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("maintenance_records")
+}
+
+// 11. Quick Support Desk Log
+model SupportLog {
+  id            String   @id @default(uuid())
+  employeeName  String
+  assetName     String?
+  sisterConcern String?
+  issue         String   @db.NVarChar(Max)
+  solution      String?  @db.NVarChar(Max)
+  status        String   @default("Open") // Open, In Progress, Resolved
+  extraJson     String?  @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  assetId String?
+  asset   Asset?  @relation(fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("support_logs")
+}
+
+// 12. Advanced IT Support Ticket
+model Ticket {
+  id                  String         @id @default(uuid())
+  ticketId            String?
+  ticketNumber        String?
+  title               String
+  description         String         @db.NVarChar(Max)
+  category            String         @default("Hardware")
+  priority            String         @default("Medium")
+  status              String         @default("Open")
+  requesterName       String
+  requesterEmail      String?
+  requesterDepartment String?
+  sisterConcern       String?
+  assignedTo          String?
+  assetName           String?
+  resolutionNotes     String?        @db.NVarChar(Max)
+  extraJson           String?        @db.NVarChar(Max)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  assetId String?
+  asset   Asset?  @relation(fields: [assetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  comments TicketComment[]
+
+  @@index([ticketNumber])
+  @@map("tickets")
+}
+
+// 13. Ticket Discussion Comments
+model TicketComment {
+  id          String   @id @default(uuid())
+  authorName  String
+  authorEmail String?
+  authorRole  String?  @default("Staff")
+  content     String?  @db.NVarChar(Max)
+  message     String?  @db.NVarChar(Max)
+  isInternal  Boolean  @default(false)
+  extraJson   String?  @db.NVarChar(Max)
+  createdAt   DateTime @default(now())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("ticket_comments")
+}
+
+// 14. Asset Lifecycle Audit History
+model AssetHistory {
+  id            String   @id @default(uuid())
+  action        String
+  notes         String?  @db.NVarChar(Max)
+  performedBy   String?
+  employeeId    String?
+  employeeName  String?
+  assetName     String?
+  sisterConcern String?
+  timestamp     DateTime @default(now())
+  extraJson     String?  @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("asset_history")
+}
+
+// 15. Physical Floor Audit Verification Record
+model AssetAudit {
+  id               String   @id @default(uuid())
+  assetName        String?
+  serialNumber     String
+  auditedBy        String?
+  condition        String   @default("Good / Intact")
+  locationVerified String?
+  notes            String?  @db.NVarChar(Max)
+  sisterConcern    String?
+  extraJson        String?  @db.NVarChar(Max)
+  auditedAt        DateTime @default(now())
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("asset_audits")
+}
+
+// 16. Digitally Signed Handover Slip
+model HandoverSlip {
+  id               String   @id @default(uuid())
+  employeeName     String
+  employeeEmail    String?
+  department       String?
+  sisterConcern    String?
+  assetsCount      Int      @default(0)
+  licensesCount    Int      @default(0)
+  signatureDataUrl String   @db.NVarChar(Max)
+  signerName       String?
+  notes            String?  @db.NVarChar(Max)
+  extraJson        String?  @db.NVarChar(Max)
+  signedAt         DateTime @default(now())
+
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("handover_slips")
+}
+
+// 17. Email, Duo MFA & Cynet Security Account Inventory
+model EmailAccount {
+  id                  String         @id @default(uuid())
+  email               String         @unique
+  displayName         String?
+  accountType         String         @default("User Mailbox")
+  provider            String         @default("Microsoft 365")
+  licensePlan         String?
+  monthlyCost         Float?         @default(0.0)
+  quotaGB             Float?         @default(50.0)
+  accountStatus       String         @default("Active")
+  sisterConcern       String?
+  employeeName        String?
+  employeeStatus      String?
+  department          String?
+  linkedAssetName     String?
+  duoStatus           String         @default("Not Enrolled")
+  duoMethod           String?        @default("Duo Push App")
+  duoDevice           String?
+  duoLastSync         DateTime?
+  hardwareTokenType   String?        @default("None")
+  hardwareTokenSerial String?
+  cynetStatus         String         @default("Unprotected")
+  cynetPolicy         String?
+  cynetLastCheck      DateTime?
+  vpnStatus           String         @default("Not Enrolled")
+  vpnClient           String?        @default("FortiClient SSO VPN")
+  vpnProfile          String?
+  notes               String?        @db.NVarChar(Max)
+  extraJson           String?        @db.NVarChar(Max)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  linkedAssetId String?
+  linkedAsset   Asset?  @relation(fields: [linkedAssetId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("email_accounts")
+}
+
+// 18. Accessories & Consumables
+model Accessory {
+  id               String         @id @default(cuid())
+  name             String
+  sku              String?
+  category         String         @default("Network Accessories")
+  sisterConcern    String?
+  location         String         @default("IT Store Room")
+  totalQty         Int            @default(0)
+  issuedQty        Int            @default(0)
+  minStockLevel    Int            @default(5)
+  unitCost         Float          @default(0.0)
+  vendor           String?
+  notes            String?        @db.NVarChar(Max)
+  extraJson        String?        @db.NVarChar(Max)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  logs AccessoryLog[]
+
+  @@index([sku])
+  @@map("accessories")
+}
+
+// 19. Accessory Movement Logs
+model AccessoryLog {
+  id            String   @id @default(cuid())
+  accessoryName String?
+  action        String   // Issue, Return, Restock
+  quantity      Int
+  issuedTo      String?
+  employeeId    String?
+  notes         String?  @db.NVarChar(Max)
+  performedBy   String?
+  extraJson     String?  @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+
+  accessoryId String
+  accessory   Accessory @relation(fields: [accessoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("accessory_logs")
+}
+
+// 20. Branch ISP Internet Connections
+model IspConnection {
+  id               String         @id @default(uuid())
+  providerName     String
+  connectionLabel  String?
+  sisterConcern    String?
+  location         String
+  role             String         @default("Primary") // Primary, Backup / Failover, Dedicated P2P
+  connectionType   String?
+  bandwidth        String?
+  publicIp         String?
+  gatewayIp        String?
+  circuitId        String?
+  routerMac        String?
+  startDate        DateTime?
+  contractExpiry   DateTime?
+  monthlyCost      Float?         @default(0.0)
+  slaTargetPercent Float?         @default(99.5)
+  nocPhone         String?
+  nocEmail         String?
+  accountManager   String?
+  status           String         @default("Active") // Active, Down, Suspended, Disconnected
+  activeOutageId   String?
+  notes            String?        @db.NVarChar(Max)
+  extraJson        String?        @db.NVarChar(Max)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  downtimeLogs IspDowntimeLog[]
+
+  @@map("isp_connections")
+}
+
+// 21. ISP Downtime & Outage History Logs
+model IspDowntimeLog {
+  id              String    @id @default(uuid())
+  providerName    String
+  connectionLabel String?
+  sisterConcern   String?
+  location        String?
+  startedAt       DateTime  @default(now())
+  restoredAt      DateTime?
+  durationMinutes Float?    @default(0)
+  status          String    @default("Ongoing") // Ongoing, Resolved
+  cause           String?
+  ispTicketNo     String?
+  notes           String?   @db.NVarChar(Max)
+  loggedBy        String?
+  restoredBy      String?
+  extraJson       String?   @db.NVarChar(Max)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  connectionId String
+  connection   IspConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("isp_downtime_logs")
+}
+
+// 22. Corporate SIM Cards & Credit Limits
+model SimCard {
+  id            String    @id @default(uuid())
+  mobileNumber  String
+  operator      String    @default("Grameenphone") // Grameenphone, Robi, Banglalink, Airtel, Teletalk
+  simSerial     String?
+  planType      String    @default("Postpaid") // Postpaid, Prepaid, Corporate Bundle
+  packageName   String?
+  creditLimit   Float     @default(0.0)
+  status        String    @default("Active") // Active, In Stock, Suspended, Lost / Replaced, Returned
+  sisterConcern String?
+  employeeName  String?
+  employeeEmail String?
+  department    String?
+  designation   String?
+  issuedDate    DateTime?
+  returnedDate  DateTime?
+  notes         String?   @db.NVarChar(Max)
+  extraJson     String?   @db.NVarChar(Max)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  employeeId       String?
+  employee         Employee?      @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sisterConcernId  String?
+  sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  bills SimBill[]
+
+  @@index([mobileNumber])
+  @@map("sim_cards")
+}
+
+// 23. Monthly Corporate SIM Billing & Over-Limit Tracking
+model SimBill {
+  id             String   @id @default(uuid())
+  mobileNumber   String
+  operator       String?
+  employeeId     String?
+  employeeName   String?
+  sisterConcern  String?
+  billingMonth   String   // YYYY-MM
+  creditLimit    Float    @default(0.0)
+  billedAmount   Float    @default(0.0)
+  excessAmount   Float    @default(0.0)
+  excessHandling String   @default("Within Limit") // Within Limit, Pending Review, Employee Deduction, Company Approved
+  paymentStatus  String   @default("Unpaid") // Paid, Unpaid, Deducted
+  invoiceNo      String?
+  notes          String?  @db.NVarChar(Max)
+  extraJson      String?  @db.NVarChar(Max)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  simId String
+  sim   SimCard @relation(fields: [simId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([billingMonth])
+  @@map("sim_bills")
+}
+
+// 24. Global System Settings & Portal Branding
+model SystemSettings {
+  id                  String   @id @default("default")
+  companyName         String   @default("Mainetti IT")
+  portalSubtitle      String?  @default("IT Portal")
+  divisionName        String?  @default("Enterprise Technology & Infrastructure")
+  logoDataUrl         String?  @db.NVarChar(Max)
+  sidebarTheme        String?  @default("slate")
+  showDemoLoginHelper Boolean  @default(false)
+  currency            String   @default("BDT")
+  dateFormat          String   @default("MM/DD/YYYY")
+  timezone            String   @default("UTC")
+  emailNotifications  Boolean  @default(true)
+  lowStockAlerts      Boolean  @default(true)
+  maintenanceMode     Boolean  @default(false)
+  autoBackup          Boolean  @default(true)
+  sisterConcernsJson  String?  @db.NVarChar(Max)
+  categoriesJson      String?  @db.NVarChar(Max)
+  extraJson           String?  @db.NVarChar(Max)
+  updatedAt           DateTime @updatedAt
+
+  @@map("system_settings")
+}

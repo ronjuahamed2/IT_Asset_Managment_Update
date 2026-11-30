@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-bengali: "Noto Sans Bengali", sans-serif;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+html.dark {
+  --background: #090d16;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible keyboard focus ring aligned with brand palette */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(133, 20, 53, 0.55);
+  outline-offset: 2px;
+}
+
+/* Smooth dark theme surface adaptation for form inputs and secondary cards without altering primary brand buttons */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #1e293b;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark table thead {
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+html.dark table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.45);
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* Unified Dark Navy ITSM Portal Page Header Banner across all pages */
+.sticky-page-header,
+.sticky-page-header-contained,
+.itsm-hero-banner {
+  position: relative;
+  z-index: 20;
+  border-radius: 1rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  background-color: #0b2239;
+  background-image:
+    linear-gradient(
+      90deg,
+      #081a2c 0%,
+      rgba(11, 34, 57, 0.95) 55%,
+      rgba(11, 34, 57, 0.35) 100%
+    ),
+    url("/images/itsm_portal_hero_banner.jpg");
+  background-size: cover;
+  background-position: right center;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.28);
+  overflow: hidden;
+}
+
+.sticky-page-header::before,
+.sticky-page-header-contained::before,
+.itsm-hero-banner::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  top: 1.15rem;
+  bottom: 1.15rem;
+  width: 4px;
+  border-radius: 9999px;
+  background-color: #c81e4a;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .sticky-page-header,
+  .sticky-page-header-contained,
+  .itsm-hero-banner {
+    padding: 1.5rem 1.75rem 1.5rem 2.35rem;
+  }
+  .sticky-page-header::before,
+  .sticky-page-header-contained::before,
+  .itsm-hero-banner::before {
+    left: 1.25rem;
+    top: 1.35rem;
+    bottom: 1.35rem;
+  }
+}
+
+.sticky-page-header h1,
+.sticky-page-header h2,
+.sticky-page-header h3,
+.sticky-page-header-contained h1,
+.sticky-page-header-contained h2,
+.sticky-page-header-contained h3,
+.itsm-hero-banner h1,
+.itsm-hero-banner h2,
+.itsm-hero-banner h3 {
+  color: #ffffff !important;
+}
+
+.sticky-page-header h1 > svg,
+.sticky-page-header h2 > svg,
+.sticky-page-header-contained h1 > svg,
+.sticky-page-header-contained h2 > svg {
+  color: #fb7185 !important;
+}
+
+.sticky-page-header p,
+.sticky-page-header-contained p {
+  color: rgba(203, 213, 225, 0.92) !important;
+}
+
+@media print {
+  .sticky-page-header,
+  .sticky-page-header-contained,
+  .itsm-hero-banner {
+    position: static;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+  .sticky-page-header::before,
+  .sticky-page-header-contained::before,
+  .itsm-hero-banner::before {
+    display: none;
+  }
+  .sticky-page-header h1,
+  .sticky-page-header h2,
+  .sticky-page-header p,
+  .sticky-page-header-contained h1,
+  .sticky-page-header-contained h2,
+  .sticky-page-header-contained p {
+    color: #000000 !important;
+  }
+}
+
+/* Comprehensive Global Dark Mode Overrides for Tables, Cards, Inputs, and Text */
+html.dark .bg-white,
+html.dark div[class*="bg-white"],
+html.dark card,
+html.dark .card {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+html.dark table {
+  color: #f1f5f9 !important;
+}
+
+html.dark th {
+  color: #94a3b8 !important;
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html.dark td {
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark tr:hover td {
+  background-color: rgba(30, 41, 59, 0.6) !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark .text-gray-950,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700,
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-slate-50 {
+  background-color: #111827 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-slate-100,
+html.dark .border-slate-200 {
+  border-color: #1f2937 !important;
+}
+
+html.dark [role="dialog"],
+html.dark .bg-white.rounded-2xl,
+html.dark .bg-white.rounded-3xl,
+html.dark div[class*="shadow-xl"] > div[class*="bg-white"] {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+
