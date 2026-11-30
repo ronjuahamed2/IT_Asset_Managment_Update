@@ -11,16 +11,18 @@ import { cn, matchesSisterConcern } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSettings } from "@/context/SettingsContext";
 import { PermissionModuleId } from "@/lib/permissions";
-import { collection, onSnapshot } from "@/lib/data-client";
+import { collection, doc, onSnapshot } from "@/lib/data-client";
 import { db } from "@/lib/firebase";
+import { getSupportThreadId, isItDepartmentRole } from "@/lib/chat";
 import { NAVIGATION_GROUPS, NavGroup, NavItem } from "@/lib/navigation";
 
 export default function TopNavBar() {
   const pathname = usePathname();
-  const { user, canRead } = useAuth();
+  const { user, userRole, isAdmin, canRead } = useAuth();
   const { settings, activeSisterConcern } = useSettings();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [openTicketCount, setOpenTicketCount] = useState<number>(0);
+  const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
   const navRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -93,6 +95,38 @@ export default function TopNavBar() {
     return () => unsubscribe();
   }, [user, canRead, activeSisterConcern, defaultCompany, settings.sisterConcerns]);
 
+  // Subscribe to unread IT Support Chat count
+  useEffect(() => {
+    if (!user || !canRead("support_chat")) {
+      setUnreadChatCount(0);
+      return;
+    }
+    const isItStaff = isItDepartmentRole(userRole, isAdmin);
+    if (isItStaff) {
+      return onSnapshot(
+        collection(db, "support_threads"),
+        (snapshot) => {
+          const total = snapshot.docs.reduce(
+            (sum, d) => sum + Number((d.data() as any)?.unreadByIT || 0),
+            0
+          );
+          setUnreadChatCount(total);
+        },
+        (err) => console.warn("Notice: TopNavBar support_threads snapshot:", err)
+      );
+    }
+    const myThreadId = getSupportThreadId(user?.email, user?.uid);
+    return onSnapshot(
+      doc(db, "support_threads", myThreadId),
+      (snap) => {
+        setUnreadChatCount(
+          snap.exists() ? Number((snap.data() as any)?.unreadByUser || 0) : 0
+        );
+      },
+      (err) => console.warn("Notice: TopNavBar support_thread doc snapshot:", err)
+    );
+  }, [user, userRole, isAdmin, canRead]);
+
   const visibleGroups = useMemo(() => {
     return NAVIGATION_GROUPS.map((group) => {
       const allowedItems = group.items.filter(
@@ -140,6 +174,10 @@ export default function TopNavBar() {
           const active = isGroupActive(group);
           const isOpen = openMenuId === group.title;
           const hasUnreadTickets = group.items.some((item) => item.href === "/tickets") && openTicketCount > 0;
+          const hasUnreadChat = group.items.some((item) => item.href === "/support-chat") && unreadChatCount > 0;
+          const combinedBadge =
+            (hasUnreadTickets ? openTicketCount : 0) +
+            (hasUnreadChat ? unreadChatCount : 0);
 
           return (
             <div
@@ -164,9 +202,9 @@ export default function TopNavBar() {
               >
                 <Icon size={16} className="shrink-0 opacity-95" />
                 <span>{group.title}</span>
-                {hasUnreadTickets && (
+                {combinedBadge > 0 && (
                   <span className="min-w-[19px] h-[19px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center shadow-xs tabular-nums leading-none">
-                    {openTicketCount > 99 ? "99+" : openTicketCount}
+                    {combinedBadge > 99 ? "99+" : combinedBadge}
                   </span>
                 )}
                 <ChevronDown
@@ -226,6 +264,11 @@ export default function TopNavBar() {
                               {item.href === "/tickets" && openTicketCount > 0 && (
                                 <span className="px-1.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-[#73102B] dark:text-rose-300 text-[10px] font-bold tabular-nums shrink-0">
                                   {openTicketCount} open
+                                </span>
+                              )}
+                              {item.href === "/support-chat" && unreadChatCount > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums shrink-0">
+                                  {unreadChatCount} new
                                 </span>
                               )}
                             </div>

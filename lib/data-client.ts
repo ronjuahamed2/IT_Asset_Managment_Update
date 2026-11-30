@@ -458,18 +458,42 @@ export function onSnapshot(
   let fsUnsub: (() => void) | null = null;
   let pollTimer: ReturnType<typeof setInterval> | null = null;
   let eventListener: ((ev: Event) => void) | null = null;
+  let visibilityListener: (() => void) | null = null;
+  let lastSignature: string | null = null;
 
   const targetCol = target.__kind === "doc" ? target.collection : target.path;
+  const isChatCollection =
+    targetCol === "support_threads" || targetCol === "support_messages";
+  const pollIntervalMs = isChatCollection ? 2500 : 5000;
 
-  const fetchMssqlSnapshot = async () => {
+  const computeSignature = (snap: any): string => {
+    if (target.__kind === "doc") {
+      if (!snap.exists()) return "__missing__";
+      try {
+        return JSON.stringify(snap.data());
+      } catch {
+        return String(Date.now());
+      }
+    }
+    const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+    return docs
+      .map((d: any) => {
+        const data = typeof d.data === "function" ? d.data() : {};
+        return `${d.id}:${String(data?.updatedAt || data?.lastMessageAt || data?.createdAt || "")}:${String(data?.unreadByIT ?? "")}:${String(data?.unreadByUser ?? "")}:${String(data?.status ?? "")}`;
+      })
+      .join("|");
+  };
+
+  const fetchMssqlSnapshot = async (forceEmit = false) => {
     if (cancelled) return;
     try {
-      if (target.__kind === "doc") {
-        const snap = await getDoc(target);
-        if (!cancelled) onNext(snap);
-      } else {
-        const snap = await getDocs(target);
-        if (!cancelled) onNext(snap);
+      const snap =
+        target.__kind === "doc" ? await getDoc(target) : await getDocs(target);
+      if (cancelled) return;
+      const nextSignature = computeSignature(snap);
+      if (forceEmit || lastSignature === null || nextSignature !== lastSignature) {
+        lastSignature = nextSignature;
+        onNext(snap);
       }
     } catch (err) {
       if (!cancelled && onError) onError(err);
@@ -479,23 +503,32 @@ export function onSnapshot(
   getActiveDbMode().then((mode) => {
     if (cancelled) return;
     if (mode === "mssql") {
-      fetchMssqlSnapshot();
+      fetchMssqlSnapshot(true);
 
       if (localBus) {
         eventListener = (ev: Event) => {
           const changedCol = (ev as CustomEvent)?.detail?.collection;
           if (!changedCol || changedCol === targetCol || targetCol.startsWith(changedCol)) {
-            fetchMssqlSnapshot();
+            fetchMssqlSnapshot(true);
           }
         };
         localBus.addEventListener("db-change", eventListener);
       }
 
+      if (typeof document !== "undefined") {
+        visibilityListener = () => {
+          if (document.visibilityState === "visible") {
+            fetchMssqlSnapshot(false);
+          }
+        };
+        document.addEventListener("visibilitychange", visibilityListener);
+      }
+
       pollTimer = setInterval(() => {
         if (typeof document === "undefined" || document.visibilityState === "visible") {
-          fetchMssqlSnapshot();
+          fetchMssqlSnapshot(false);
         }
-      }, 5000);
+      }, pollIntervalMs);
     } else {
       if (target.__kind === "doc") {
         fsUnsub = fsOnSnapshot(toFirestoreDoc(target), onNext, onError);
@@ -511,6 +544,9 @@ export function onSnapshot(
     if (pollTimer) clearInterval(pollTimer);
     if (localBus && eventListener) {
       localBus.removeEventListener("db-change", eventListener);
+    }
+    if (typeof document !== "undefined" && visibilityListener) {
+      document.removeEventListener("visibilitychange", visibilityListener);
     }
   };
 }

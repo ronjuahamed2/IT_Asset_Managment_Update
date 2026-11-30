@@ -210,5 +210,13 @@ service cloud.firestore {
         allow delete: if isValidDocId(articleId) && isValidDocId(chunkId);
       }
     }
+
+    match /support_threads/{threadId} {
+      allow read, write: if true;
+    }
+
+    match /support_messages/{messageId} {
+      allow read, write: if true;
+    }
   }
 }

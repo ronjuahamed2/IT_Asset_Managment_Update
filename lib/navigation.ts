@@ -11,6 +11,7 @@ import {
   Smartphone,
   Ticket,
   LifeBuoy,
+  MessageSquare,
   Monitor,
   Building2,
   Layers,
@@ -78,6 +79,7 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
     icon: Ticket,
     items: [
       { icon: Ticket, label: "Ticketing System", description: "Active incidents & IT queue", href: "/tickets", module: "tickets" },
+      { icon: MessageSquare, label: "IT Support Chat", description: "Live 1:1 messaging & error screenshots", href: "/support-chat", module: "support_chat" },
       { icon: LifeBuoy, label: "Help Desk", description: "Submit & manage support requests", href: "/support", module: "help_desk" },
       { icon: BookOpen, label: "Knowledge Base", description: "IT guides, policies & SOPs", href: "/knowledge-base", module: "knowledge_base" },
       { icon: Monitor, label: "Maintenance", description: "Repair & service schedules", href: "/maintenance", module: "maintenance" },

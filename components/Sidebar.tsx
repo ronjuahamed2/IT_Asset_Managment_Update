@@ -14,7 +14,9 @@ import {
 import { cn, formatPortalSubtitle } from "@/lib/utils";
 import { useSettings } from "@/context/SettingsContext";
 import { useAuth } from "@/context/AuthContext";
-import { getActiveDbMode, DbMode } from "@/lib/data-client";
+import { getActiveDbMode, DbMode, collection, doc, onSnapshot } from "@/lib/data-client";
+import { db } from "@/lib/firebase";
+import { getSupportThreadId, isItDepartmentRole } from "@/lib/chat";
 import BrandLogo from "@/components/BrandLogo";
 import { NAVIGATION_GROUPS, NavGroup } from "@/lib/navigation";
 
@@ -35,9 +37,10 @@ export default function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const { settings } = useSettings();
-  const { logout, canRead, canEdit } = useAuth();
+  const { user, userRole, isAdmin, logout, canRead, canEdit } = useAuth();
   const router = useRouter();
   const [dbMode, setDbMode] = useState<DbMode>("firestore");
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
 
   // Collapsible category groups state, persisted in localStorage
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() => {
@@ -53,6 +56,37 @@ export default function Sidebar({
   useEffect(() => {
     getActiveDbMode().then(setDbMode).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!user || !canRead("support_chat")) {
+      setUnreadChatCount(0);
+      return;
+    }
+    const isItStaff = isItDepartmentRole(userRole, isAdmin);
+    if (isItStaff) {
+      return onSnapshot(
+        collection(db, "support_threads"),
+        (snap) => {
+          const sum = snap.docs.reduce(
+            (acc, d) => acc + Number((d.data() as any)?.unreadByIT || 0),
+            0
+          );
+          setUnreadChatCount(sum);
+        },
+        (err) => console.warn("Notice: Sidebar support_threads snapshot:", err)
+      );
+    }
+    const myThreadId = getSupportThreadId(user?.email, user?.uid);
+    return onSnapshot(
+      doc(db, "support_threads", myThreadId),
+      (snap) => {
+        setUnreadChatCount(
+          snap.exists() ? Number((snap.data() as any)?.unreadByUser || 0) : 0
+        );
+      },
+      (err) => console.warn("Notice: Sidebar support_thread doc snapshot:", err)
+    );
+  }, [user, userRole, isAdmin, canRead]);
 
   const theme = settings.sidebarTheme || "light";
   const isDarkSidebar = theme === "slate" || theme === "burgundy";
@@ -305,12 +339,23 @@ export default function Sidebar({
 
                               <span
                                 className={cn(
-                                  "text-[13px] tracking-tight whitespace-nowrap",
+                                  "text-[13px] tracking-tight whitespace-nowrap flex-1 truncate",
                                   isCollapsed ? "lg:hidden" : "block"
                                 )}
                               >
                                 {item.label}
                               </span>
+
+                              {item.href === "/support-chat" && unreadChatCount > 0 && (
+                                <span
+                                  className={cn(
+                                    "min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center tabular-nums shrink-0",
+                                    isCollapsed && "lg:absolute lg:top-1.5 lg:right-1.5 lg:min-w-[14px] lg:h-[14px] lg:text-[9px]"
+                                  )}
+                                >
+                                  {unreadChatCount > 99 ? "99+" : unreadChatCount}
+                                </span>
+                              )}
                             </Link>
 
                             {/* Floating Tooltip when collapsed on desktop */}

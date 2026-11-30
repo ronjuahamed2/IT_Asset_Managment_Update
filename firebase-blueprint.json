@@ -546,6 +546,51 @@
         "data": { "type": "string", "maxLength": 900000 }
       },
       "required": ["index", "data"]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Private 1:1 IT Support live chat thread between an employee/user and the IT Department.",
+      "type": "object",
+      "properties": {
+        "ownerKey": { "type": "string", "maxLength": 200 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 200 },
+        "ownerName": { "type": "string", "maxLength": 200 },
+        "ownerUsername": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 120 },
+        "sisterConcern": { "type": "string", "maxLength": 200 },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Open", "Pending IT", "Waiting User", "Resolved"] },
+        "lastMessageText": { "type": "string", "maxLength": 2000 },
+        "lastSenderRole": { "type": "string", "enum": ["user", "it"] },
+        "lastSenderName": { "type": "string", "maxLength": 200 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadByIT": { "type": "integer" },
+        "unreadByUser": { "type": "integer" },
+        "assignedTo": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerKey", "ownerEmail", "ownerName", "status"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message inside a private IT Support live chat thread, with optional compressed error screenshot.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 200 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 200 },
+        "senderEmail": { "type": "string", "maxLength": 200 },
+        "senderRole": { "type": "string", "enum": ["user", "it"] },
+        "messageType": { "type": "string", "enum": ["text", "image", "mixed"] },
+        "text": { "type": "string", "maxLength": 5000 },
+        "attachmentDataUrl": { "type": "string", "maxLength": 650000 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "senderName", "senderRole", "messageType"]
     }
   },
   "firestore": {
@@ -574,6 +619,8 @@
     "/vendors/{vendorId}": { "schema": "Vendor", "description": "Collection of vendors." },
     "/users/{userId}": { "schema": "User", "description": "Collection of application users." },
     "/tickets/{ticketId}": { "schema": "Ticket", "description": "Collection of support tickets." },
-    "/tickets/{ticketId}/comments/{commentId}": { "schema": "TicketComment", "description": "Comments on a support ticket." }
+    "/tickets/{ticketId}/comments/{commentId}": { "schema": "TicketComment", "description": "Comments on a support ticket." },
+    "/support_threads/{threadId}": { "schema": "SupportThread", "description": "Private 1:1 IT Support live chat threads per user." },
+    "/support_messages/{messageId}": { "schema": "SupportMessage", "description": "Messages and error screenshots inside IT Support live chat threads." }
   }
 }

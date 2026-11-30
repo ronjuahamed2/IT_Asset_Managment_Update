@@ -10,6 +10,7 @@ import LoadingBar from "@/components/LoadingBar";
 import LoginScreen from "@/components/LoginScreen";
 import BrandLogo from "@/components/BrandLogo";
 import PortalFooter from "@/components/PortalFooter";
+import SupportChatWidget from "@/components/SupportChatWidget";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { SettingsProvider, useSettings } from "@/context/SettingsContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
@@ -137,6 +138,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
+      <SupportChatWidget />
     </div>
   );
 }

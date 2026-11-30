@@ -17,6 +17,7 @@ export type PermissionModuleId =
   | "sim_cards"
   | "tickets"
   | "help_desk"
+  | "support_chat"
   | "maintenance"
   | "vendors"
   | "departments"
@@ -111,6 +112,13 @@ export const PERMISSION_MODULES: PermissionModuleDefinition[] = [
     group: "Operations & People",
     href: "/support",
     description: "Quick support incident logs and periodic help desk reports",
+  },
+  {
+    id: "support_chat",
+    label: "IT Support Chat",
+    group: "Operations & People",
+    href: "/support-chat",
+    description: "Private live chat with the IT Department and error screenshot sharing",
   },
   {
     id: "maintenance",
@@ -257,6 +265,7 @@ export function getDefaultMatrixForRole(role?: string): PermissionMatrix {
       "sim_cards",
       "tickets",
       "help_desk",
+      "support_chat",
       "maintenance",
       "vendors",
       "internet",
@@ -274,6 +283,7 @@ export function getDefaultMatrixForRole(role?: string): PermissionMatrix {
 
   if (normalized === "viewer" || normalized === "read only" || normalized === "read-only") {
     const m = createUniformMatrix({ read: true, view: true, edit: false });
+    m.support_chat = { read: true, view: true, edit: true };
     m.users = { read: false, view: false, edit: false };
     m.settings = { read: false, view: false, edit: false };
     return m;
@@ -283,6 +293,7 @@ export function getDefaultMatrixForRole(role?: string): PermissionMatrix {
   const m = createUniformMatrix({ read: true, view: true, edit: false });
   m.tickets = { read: true, view: true, edit: true };
   m.help_desk = { read: true, view: true, edit: true };
+  m.support_chat = { read: true, view: true, edit: true };
   m.knowledge_base = { read: true, view: true, edit: false };
   m.financials = { read: false, view: false, edit: false };
   m.users = { read: false, view: false, edit: false };
@@ -463,6 +474,7 @@ export function getModuleFromPath(pathname: string, tab?: string | null): Permis
   if (clean.startsWith("/employees")) return "employees";
   if (clean.startsWith("/sim-cards")) return "sim_cards";
   if (clean.startsWith("/tickets")) return "tickets";
+  if (clean.startsWith("/support-chat")) return "support_chat";
   if (clean.startsWith("/support")) return "help_desk";
   if (clean.startsWith("/maintenance")) return "maintenance";
   if (clean.startsWith("/vendors")) return "vendors";

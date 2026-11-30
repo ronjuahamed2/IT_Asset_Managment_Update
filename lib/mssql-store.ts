@@ -185,6 +185,10 @@ function getDelegate(modelKey: string): any {
       return prisma.simCard;
     case "sim_bills":
       return prisma.simBill;
+    case "support_threads":
+      return prisma.supportThread;
+    case "support_messages":
+      return prisma.supportMessage;
     case "settings":
       return prisma.systemSettings;
     default:
@@ -297,6 +301,17 @@ const KNOWN_COLUMNS: Record<string, Set<string>> = {
     "sisterConcern", "billingMonth", "creditLimit", "billedAmount",
     "excessAmount", "excessHandling", "paymentStatus", "invoiceNo",
     "notes", "simId", "createdAt", "updatedAt",
+  ]),
+  support_threads: new Set([
+    "id", "ownerKey", "ownerUid", "ownerEmail", "ownerName", "ownerUsername",
+    "department", "sisterConcern", "employeeId", "status", "lastMessageText",
+    "lastSenderRole", "lastSenderName", "lastMessageAt", "unreadByIT",
+    "unreadByUser", "assignedTo", "createdAt", "updatedAt",
+  ]),
+  support_messages: new Set([
+    "id", "threadId", "ownerEmail", "senderUid", "senderName", "senderEmail",
+    "senderRole", "messageType", "text", "attachmentDataUrl", "attachmentName",
+    "createdAt",
   ]),
   settings: new Set([
     "id", "companyName", "portalSubtitle", "divisionName", "logoDataUrl",
@@ -590,6 +605,25 @@ function serializePayload(
       if (!data.mobileNumber) data.mobileNumber = "Unknown";
       if (!data.billingMonth) data.billingMonth = new Date().toISOString().slice(0, 7);
     }
+  } else if (modelKey === "support_threads") {
+    if ("unreadByIT" in data) data.unreadByIT = Math.max(0, toInt(data.unreadByIT, 0) ?? 0);
+    if ("unreadByUser" in data) data.unreadByUser = Math.max(0, toInt(data.unreadByUser, 0) ?? 0);
+    pickDate("lastMessageAt");
+    pickDate("createdAt");
+    pickDate("updatedAt");
+    if (isCreate) {
+      if (!data.ownerEmail) data.ownerEmail = "user@mainetti.local";
+      if (!data.ownerKey) data.ownerKey = String(data.ownerEmail).toLowerCase();
+      if (!data.ownerName) data.ownerName = "Portal User";
+      if (!data.status) data.status = "Open";
+    }
+  } else if (modelKey === "support_messages") {
+    pickDate("createdAt");
+    if (isCreate) {
+      if (!data.senderName) data.senderName = "User";
+      if (!data.senderRole) data.senderRole = "user";
+      if (!data.messageType) data.messageType = "text";
+    }
   } else if (modelKey === "settings") {
     if ("sisterConcerns" in data) {
       data.sisterConcernsJson = JSON.stringify(
@@ -827,6 +861,8 @@ export const ALL_EXPORT_COLLECTIONS = [
   "isp_downtime_logs",
   "sim_cards",
   "sim_bills",
+  "support_threads",
+  "support_messages",
   "settings",
 ];
 
@@ -880,6 +916,8 @@ export async function mssqlImportAll(
     "isp_downtime_logs",
     "sim_cards",
     "sim_bills",
+    "support_threads",
+    "support_messages",
     "settings",
   ];
 
@@ -913,8 +951,10 @@ export async function mssqlImportAll(
 }
 
 export async function mssqlClearOperationalData(): Promise<Record<string, number>> {
-  const prisma = getPrisma();
+  const prisma = getPrisma() as any;
   const deleteOrder: Array<{ name: string; fn: () => Promise<{ count: number }> }> = [
+    { name: "support_messages", fn: () => prisma.supportMessage.deleteMany() },
+    { name: "support_threads", fn: () => prisma.supportThread.deleteMany() },
     { name: "sim_bills", fn: () => prisma.simBill.deleteMany() },
     { name: "sim_cards", fn: () => prisma.simCard.deleteMany() },
     { name: "isp_downtime_logs", fn: () => prisma.ispDowntimeLog.deleteMany() },

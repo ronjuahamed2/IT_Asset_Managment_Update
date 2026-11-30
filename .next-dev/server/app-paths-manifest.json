@@ -1,5 +1,4 @@
 {
-  "/page": "app/page.js",
-  "/employees/page": "app/employees/page.js",
-  "/api/database/health/route": "app/api/database/health/route.js"
+  "/support-chat/page": "app/support-chat/page.js",
+  "/page": "app/page.js"
 }
