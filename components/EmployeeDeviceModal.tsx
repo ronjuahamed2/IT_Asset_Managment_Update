@@ -87,7 +87,11 @@ interface Employee {
   name: string;
   email: string;
   phone?: string;
+  nid?: string;
+  passportNumber?: string;
   designation?: string;
+  previousDesignation?: string;
+  previousLineManager?: string;
   sisterConcern?: string;
   department: string;
   location?: string;
@@ -1246,7 +1250,32 @@ export default function EmployeeDeviceModal({
                       <span>{employee.location}</span>
                     </span>
                   )}
+                  {employee.nid && (
+                    <span className="flex items-center gap-1.5 font-mono text-[11px]">
+                      <CreditCard size={13} className="text-gray-400" />
+                      <span>NID: {employee.nid}</span>
+                    </span>
+                  )}
+                  {employee.passportNumber && (
+                    <span className="flex items-center gap-1.5 font-mono text-[11px]">
+                      <FileText size={13} className="text-gray-400" />
+                      <span>Passport: {employee.passportNumber}</span>
+                    </span>
+                  )}
                 </div>
+
+                {(employee.previousDesignation || employee.previousLineManager) && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1.5 text-[11px] text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <span className="font-bold text-slate-800 dark:text-slate-200">History:</span>
+                    {employee.previousDesignation && (
+                      <span>Prev Title: <strong>{employee.previousDesignation}</strong></span>
+                    )}
+                    {employee.previousDesignation && employee.previousLineManager && <span>·</span>}
+                    {employee.previousLineManager && (
+                      <span>Prev Manager: <strong>{employee.previousLineManager}</strong></span>
+                    )}
+                  </div>
+                )}
 
                 {employeeEmailProfile && (
                   <div className="flex flex-wrap items-center gap-2 pt-1.5">

@@ -92,6 +92,7 @@ model Vendor {
   updatedAt     DateTime @updatedAt
 
   assets Asset[]
+  ispConnections IspConnection[]
 
   @@map("vendors")
 }
@@ -133,6 +134,12 @@ model Employee {
   location             String?
   status               String         @default("Active") // Active, On Leave, Inactive
   sisterConcern        String?
+  nid                  String?
+  passportNumber       String?
+  previousDesignation  String?
+  previousLineManager  String?
+  designationHistoryJson String?      @db.NVarChar(Max)
+  managerHistoryJson   String?      @db.NVarChar(Max)
   assetsJson           String?        @db.NVarChar(Max)
   licensesJson         String?        @db.NVarChar(Max)
   joiningDate          DateTime?
@@ -509,6 +516,9 @@ model IspConnection {
 
   sisterConcernId  String?
   sisterConcernRel SisterConcern? @relation(fields: [sisterConcernId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  vendorId         String?
+  vendor           Vendor?        @relation(fields: [vendorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   downtimeLogs IspDowntimeLog[]
 

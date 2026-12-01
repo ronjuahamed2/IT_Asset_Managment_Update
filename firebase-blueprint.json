@@ -116,6 +116,12 @@
         "inactiveDate": { "type": "string", "format": "date-time" },
         "offboardingNote": { "type": "string" },
         "sisterConcern": { "type": "string" },
+        "nid": { "type": "string" },
+        "passportNumber": { "type": "string" },
+        "previousDesignation": { "type": "string" },
+        "previousLineManager": { "type": "string" },
+        "designationHistoryJson": { "type": "string" },
+        "managerHistoryJson": { "type": "string" },
         "lastHandoverSignedAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -373,6 +379,7 @@
       "type": "object",
       "properties": {
         "providerName": { "type": "string" },
+        "vendorId": { "type": "string" },
         "connectionLabel": { "type": "string" },
         "sisterConcern": { "type": "string" },
         "location": { "type": "string" },

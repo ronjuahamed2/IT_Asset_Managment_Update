@@ -212,6 +212,8 @@ const KNOWN_COLUMNS: Record<string, Set<string>> = {
     "id", "employeeId", "name", "email", "phone", "designation", "department",
     "location", "status", "sisterConcern", "assets", "licenses", "joiningDate",
     "inactiveDate", "offboardingNote", "lastHandoverSignedAt", "sisterConcernId",
+    "nid", "passportNumber", "previousDesignation", "previousLineManager",
+    "designationHistoryJson", "managerHistoryJson",
     "createdAt", "updatedAt",
   ]),
   assets: new Set([
@@ -282,7 +284,7 @@ const KNOWN_COLUMNS: Record<string, Set<string>> = {
     "connectionType", "bandwidth", "publicIp", "gatewayIp", "circuitId",
     "routerMac", "startDate", "contractExpiry", "monthlyCost", "slaTargetPercent",
     "nocPhone", "nocEmail", "accountManager", "status", "activeOutageId", "notes",
-    "sisterConcernId", "createdAt", "updatedAt",
+    "sisterConcernId", "vendorId", "createdAt", "updatedAt",
   ]),
   isp_downtime_logs: new Set([
     "id", "providerName", "connectionLabel", "sisterConcern", "location",
@@ -570,6 +572,7 @@ function serializePayload(
     if ("monthlyCost" in data) data.monthlyCost = toFloat(data.monthlyCost, 0);
     if ("slaTargetPercent" in data) data.slaTargetPercent = toFloat(data.slaTargetPercent, 99.5);
     pickFk("sisterConcernId");
+    pickFk("vendorId");
     pickDate("startDate");
     pickDate("contractExpiry");
     pickDate("createdAt");

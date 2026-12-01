@@ -54,7 +54,11 @@ interface Employee {
   photoUrl?: string;
   email: string;
   phone?: string;
+  nid?: string;
+  passportNumber?: string;
   designation?: string;
+  previousDesignation?: string;
+  previousLineManager?: string;
   sisterConcern?: string;
   department: string;
   location?: string;

@@ -1,5 +1,0 @@
-{
-  "/support-chat/page": "app/support-chat/page.js",
-  "/page": "app/page.js",
-  "/api/db/route": "app/api/db/route.js"
-}

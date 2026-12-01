@@ -18,6 +18,7 @@ import {
   Check,
   Camera,
   X,
+  FileText,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -26,7 +27,7 @@ import { db } from "@/lib/firebase";
 import { canonicalPhoneKey, detectBdOperator, normalizePhoneNumber } from "@/lib/vcard";
 import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
 import { useAuth } from "@/context/AuthContext";
-import { useSettings } from "@/context/SettingsContext";
+import { useSettings, DEFAULT_DESIGNATIONS } from "@/context/SettingsContext";
 import LineManagerInput, { LineManagerCandidate } from "@/components/LineManagerInput";
 import EmployeeAvatar, { compressAvatarImage } from "@/components/EmployeeAvatar";
 import SimOperatorLogo, { BdSimOperator } from "@/components/SimOperatorLogo";
@@ -64,7 +65,7 @@ const toDateStr = (val?: any, fallbackToday = true): string => {
 
 export default function EmployeeForm({ onSuccess, onCancel, initialData, employeeId }: EmployeeFormProps) {
   const { user } = useAuth();
-  const { settings, activeSisterConcern } = useSettings();
+  const { settings, activeSisterConcern, addDesignation } = useSettings();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [locations, setLocations] = useState<{ id: string; name: string }[]>([]);
@@ -93,6 +94,14 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
   const [locationVal, setLocationVal] = useState<string>(initialData?.location || "");
   const [lineManagerName, setLineManagerName] = useState<string>(initialData?.lineManagerName || "");
   const [lineManagerId, setLineManagerId] = useState<string | null>(initialData?.lineManagerId || null);
+  const [nid, setNid] = useState<string>(initialData?.nid || "");
+  const [passportNumber, setPassportNumber] = useState<string>(initialData?.passportNumber || "");
+  const [previousDesignation, setPreviousDesignation] = useState<string>(initialData?.previousDesignation || "");
+  const [previousLineManager, setPreviousLineManager] = useState<string>(initialData?.previousLineManager || "");
+  const [customDesignationMode, setCustomDesignationMode] = useState<boolean>(false);
+  const [newPredefinedDesig, setNewPredefinedDesig] = useState<string>("");
+  const [savingPredefinedDesig, setSavingPredefinedDesig] = useState<boolean>(false);
+  const [customPrevDesignationMode, setCustomPrevDesignationMode] = useState<boolean>(false);
   const [statusValue, setStatusValue] = useState<string>(initialData?.status || "Active");
   const [joiningDate, setJoiningDate] = useState<string>(toDateStr(initialData?.joiningDate, true));
   const [inactiveDate, setInactiveDate] = useState<string>(toDateStr(initialData?.inactiveDate, true));
@@ -197,6 +206,56 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
     [locations, initialData?.location]
   );
 
+  const availableDesignations = useMemo(() => {
+    const base =
+      settings.designations && settings.designations.length > 0
+        ? settings.designations
+        : DEFAULT_DESIGNATIONS;
+    const set = new Set<string>(base);
+    managerCandidates.forEach((c) => {
+      if (c.designation && c.designation.trim()) set.add(c.designation.trim());
+    });
+    if (initialData?.designation && initialData.designation.trim()) {
+      set.add(initialData.designation.trim());
+    }
+    if (designation && designation.trim()) {
+      set.add(designation.trim());
+    }
+    if (previousDesignation && previousDesignation.trim()) {
+      set.add(previousDesignation.trim());
+    }
+    return Array.from(set);
+  }, [settings.designations, managerCandidates, initialData?.designation, designation, previousDesignation]);
+
+  const handleSaveNewPredefinedDesignation = async (target: "current" | "previous") => {
+    const clean = newPredefinedDesig.trim();
+    if (!clean) return;
+    setSavingPredefinedDesig(true);
+    try {
+      await addDesignation(clean);
+      if (target === "current") {
+        setDesignation(clean);
+        setCustomDesignationMode(false);
+      } else {
+        setPreviousDesignation(clean);
+        setCustomPrevDesignationMode(false);
+      }
+      setNewPredefinedDesig("");
+    } catch {
+      // Fallback: still apply locally if settings write is restricted
+      if (target === "current") {
+        setDesignation(clean);
+        setCustomDesignationMode(false);
+      } else {
+        setPreviousDesignation(clean);
+        setCustomPrevDesignationMode(false);
+      }
+      setNewPredefinedDesig("");
+    } finally {
+      setSavingPredefinedDesig(false);
+    }
+  };
+
   const initials = useMemo(() => {
     const parts = fullName.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return "ST";
@@ -237,7 +296,11 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
         photoUrl: photoUrl || "",
         email: trimmedEmail,
         phone: trimmedPhone,
+        nid: nid.trim(),
+        passportNumber: passportNumber.trim(),
         designation: designation.trim() || "Staff Member",
+        previousDesignation: previousDesignation.trim(),
+        previousLineManager: previousLineManager.trim(),
         sisterConcern: resolvedConcern,
         department: departmentVal.trim() || availableDepartments[0] || "",
         location: locationVal.trim() || availableLocations[0] || "",
@@ -523,6 +586,38 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              National ID (NID)
+            </label>
+            <div className="relative">
+              <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                name="nid"
+                value={nid}
+                onChange={(e) => setNid(e.target.value)}
+                placeholder="e.g. 1990123456789"
+                className={`${inputBase} font-mono`}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Passport Number
+            </label>
+            <div className="relative">
+              <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                name="passportNumber"
+                value={passportNumber}
+                onChange={(e) => setPassportNumber(e.target.value)}
+                placeholder="e.g. A01234567"
+                className={`${inputBase} font-mono`}
+              />
+            </div>
+          </div>
+
           {/* Inline Corporate SIM Sync (appears automatically once phone has 7+ digits) */}
           <AnimatePresence>
             {normalizePhoneNumber(phoneValue).length >= 7 && (
@@ -652,19 +747,79 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Designation / Role
-            </label>
-            <div className="relative">
-              <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <input
-                name="designation"
-                value={designation}
-                onChange={(e) => setDesignation(e.target.value)}
-                placeholder="e.g. Senior IT Support Specialist"
-                className={inputBase}
-              />
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Designation / Role
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPredefinedDesig("");
+                  setCustomDesignationMode((prev) => !prev);
+                }}
+                className="text-[11px] font-semibold text-mainetti-800 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                {customDesignationMode ? "← Back to Dropdown" : "+ Add Predefined"}
+              </button>
             </div>
+            {customDesignationMode ? (
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
+                  <input
+                    type="text"
+                    value={newPredefinedDesig}
+                    onChange={(e) => setNewPredefinedDesig(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSaveNewPredefinedDesignation("current");
+                      }
+                    }}
+                    placeholder="New designation title..."
+                    className={inputBase}
+                    autoFocus
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={savingPredefinedDesig || !newPredefinedDesig.trim()}
+                  onClick={() => handleSaveNewPredefinedDesignation("current")}
+                  className="h-10 px-3 bg-mainetti-800 hover:bg-mainetti-900 text-white rounded-xl text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  {savingPredefinedDesig ? "..." : "Save"}
+                </button>
+              </div>
+            ) : (
+              <div className="relative">
+                <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
+                <select
+                  name="designation"
+                  value={designation}
+                  onChange={(e) => {
+                    if (e.target.value === "__custom__") {
+                      setNewPredefinedDesig("");
+                      setCustomDesignationMode(true);
+                    } else {
+                      setDesignation(e.target.value);
+                    }
+                  }}
+                  className={`${inputBase} pr-9 appearance-none cursor-pointer`}
+                >
+                  <option value="">-- Select Predefined Designation --</option>
+                  {availableDesignations.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                  <option value="__custom__">+ Add New Predefined Role...</option>
+                </select>
+                <ChevronDown
+                  size={15}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                />
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -776,6 +931,98 @@ export default function EmployeeForm({ onSuccess, onCancel, initialData, employe
               }}
               placeholder="Search existing staff or type any reporting manager name..."
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Previous Designation (History)
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewPredefinedDesig("");
+                  setCustomPrevDesignationMode((prev) => !prev);
+                }}
+                className="text-[11px] font-semibold text-mainetti-800 dark:text-rose-400 hover:underline cursor-pointer"
+              >
+                {customPrevDesignationMode ? "← Back to Dropdown" : "+ Add Predefined"}
+              </button>
+            </div>
+            {customPrevDesignationMode ? (
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
+                  <input
+                    type="text"
+                    value={newPredefinedDesig}
+                    onChange={(e) => setNewPredefinedDesig(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSaveNewPredefinedDesignation("previous");
+                      }
+                    }}
+                    placeholder="New previous designation..."
+                    className={inputBase}
+                    autoFocus
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={savingPredefinedDesig || !newPredefinedDesig.trim()}
+                  onClick={() => handleSaveNewPredefinedDesignation("previous")}
+                  className="h-10 px-3 bg-mainetti-800 hover:bg-mainetti-900 text-white rounded-xl text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  {savingPredefinedDesig ? "..." : "Save"}
+                </button>
+              </div>
+            ) : (
+              <div className="relative">
+                <Briefcase className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
+                <select
+                  name="previousDesignation"
+                  value={previousDesignation}
+                  onChange={(e) => {
+                    if (e.target.value === "__custom__") {
+                      setNewPredefinedDesig("");
+                      setCustomPrevDesignationMode(true);
+                    } else {
+                      setPreviousDesignation(e.target.value);
+                    }
+                  }}
+                  className={`${inputBase} pr-9 appearance-none cursor-pointer`}
+                >
+                  <option value="">-- Select Previous Designation --</option>
+                  {availableDesignations.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                  <option value="__custom__">+ Add New Predefined Role...</option>
+                </select>
+                <ChevronDown
+                  size={15}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Previous Line Manager / Former Supervisor (History)
+            </label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                name="previousLineManager"
+                value={previousLineManager}
+                onChange={(e) => setPreviousLineManager(e.target.value)}
+                placeholder="e.g. Md. Ashraful Islam"
+                className={inputBase}
+              />
+            </div>
           </div>
         </div>
       </div>

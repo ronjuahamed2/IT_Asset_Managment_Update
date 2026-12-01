@@ -43,6 +43,7 @@ export interface Settings {
   autoBackup: boolean;
   sisterConcerns: SisterConcernItem[];
   categories: CategoryItem[];
+  designations?: string[];
   updatedAt?: string;
 }
 
@@ -70,6 +71,10 @@ interface SettingsContextType {
   addCategory: (item: Omit<CategoryItem, "id">) => Promise<void>;
   updateCategory: (id: string, item: Partial<CategoryItem>) => Promise<void>;
   deleteCategory: (id: string) => Promise<void>;
+  addDesignation: (title: string) => Promise<void>;
+  updateDesignation: (oldTitle: string, newTitle: string) => Promise<void>;
+  deleteDesignation: (title: string) => Promise<void>;
+  resetDesignations: () => Promise<void>;
   refreshSettings: () => Promise<void>;
   formatCurrency: (amount: number) => string;
   formatDate: (date: string | Date) => string;
@@ -95,6 +100,75 @@ export const DEFAULT_CATEGORIES: CategoryItem[] = [
   { id: "cat_11", name: "Other", code: "OTH", description: "Miscellaneous IT hardware" },
 ];
 
+export const DEFAULT_DESIGNATIONS: string[] = [
+  // Top Management & Executive
+  "Managing Director",
+  "Country Director",
+  "Director",
+  "Chief Executive Officer (CEO)",
+  "Chief Technology Officer (CTO)",
+  "Chief Financial Officer (CFO)",
+  "Chief Operating Officer (COO)",
+  "General Manager (GM)",
+  "Deputy General Manager (DGM)",
+  "Assistant General Manager (AGM)",
+  // Management
+  "Senior Manager",
+  "Manager",
+  "Deputy Manager",
+  "Assistant Manager",
+  // Officers & Executives
+  "Senior Executive",
+  "Executive",
+  "Junior Executive",
+  "Senior Officer",
+  "Officer",
+  "Junior Officer",
+  "Management Trainee (MT)",
+  "Intern",
+  // IT & Infrastructure
+  "Head of IT",
+  "IT Manager",
+  "Senior System Administrator",
+  "System Administrator",
+  "Senior Network Engineer",
+  "Network Engineer",
+  "Senior IT Support Specialist",
+  "IT Support Specialist",
+  "IT Support Engineer",
+  "Helpdesk Support Officer",
+  "Software Engineer",
+  "Senior Software Engineer",
+  "DevOps Engineer",
+  "Database Administrator (DBA)",
+  "Cybersecurity Specialist",
+  "Infrastructure Engineer",
+  // Commercial, Merchandising & Supply Chain
+  "Commercial Manager",
+  "Senior Merchandiser",
+  "Merchandiser",
+  "Assistant Merchandiser",
+  "Procurement Officer",
+  "Supply Chain Officer",
+  // Operations, HR & Finance
+  "HR Manager",
+  "HR Executive",
+  "HR Officer",
+  "Accounts Manager",
+  "Senior Accountant",
+  "Accountant",
+  "Finance Officer",
+  "Admin Officer",
+  "Administrative Assistant",
+  "Store In-charge",
+  "Inventory Controller",
+  "Quality Assurance (QA) Officer",
+  "Production Manager",
+  "Floor Supervisor",
+  "Data Entry Operator",
+  "Staff Member",
+];
+
 const defaultSettings: Settings = {
   companyName: "Mainetti IT",
   portalSubtitle: "IT Portal",
@@ -111,6 +185,7 @@ const defaultSettings: Settings = {
   autoBackup: true,
   sisterConcerns: DEFAULT_SISTER_CONCERNS,
   categories: DEFAULT_CATEGORIES,
+  designations: DEFAULT_DESIGNATIONS,
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -204,6 +279,9 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           categories: Array.isArray(data.categories) && data.categories.length > 0
             ? data.categories
             : DEFAULT_CATEGORIES,
+          designations: Array.isArray(data.designations) && data.designations.length > 0
+            ? Array.from(new Set(data.designations.map((d: any) => String(d || "").trim()).filter(Boolean)))
+            : DEFAULT_DESIGNATIONS,
         };
         applySettingsState(normalized);
 
@@ -474,6 +552,41 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     await updateSettings({ categories: updatedList });
   };
 
+  const addDesignation = async (title: string) => {
+    const clean = title.trim();
+    if (!clean) return;
+    const current =
+      settingsRef.current.designations && settingsRef.current.designations.length > 0
+        ? settingsRef.current.designations
+        : DEFAULT_DESIGNATIONS;
+    if (current.some((d) => d.toLowerCase() === clean.toLowerCase())) return;
+    await updateSettings({ designations: [...current, clean] });
+  };
+
+  const updateDesignation = async (oldTitle: string, newTitle: string) => {
+    const cleanNew = newTitle.trim();
+    if (!cleanNew) return;
+    const current =
+      settingsRef.current.designations && settingsRef.current.designations.length > 0
+        ? settingsRef.current.designations
+        : DEFAULT_DESIGNATIONS;
+    const updatedList = current.map((d) => (d === oldTitle ? cleanNew : d));
+    await updateSettings({ designations: Array.from(new Set(updatedList)) });
+  };
+
+  const deleteDesignation = async (title: string) => {
+    const current =
+      settingsRef.current.designations && settingsRef.current.designations.length > 0
+        ? settingsRef.current.designations
+        : DEFAULT_DESIGNATIONS;
+    const updatedList = current.filter((d) => d !== title);
+    await updateSettings({ designations: updatedList });
+  };
+
+  const resetDesignations = async () => {
+    await updateSettings({ designations: DEFAULT_DESIGNATIONS });
+  };
+
   const fetchSettings = async () => {
     setLoading(true);
     setLoading(false);
@@ -527,6 +640,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         addCategory,
         updateCategory,
         deleteCategory,
+        addDesignation,
+        updateDesignation,
+        deleteDesignation,
+        resetDesignations,
         refreshSettings: fetchSettings,
         formatCurrency,
         formatDate
@@ -556,6 +673,10 @@ export function useSettings() {
       addCategory: async () => {},
       updateCategory: async () => {},
       deleteCategory: async () => {},
+      addDesignation: async () => {},
+      updateDesignation: async () => {},
+      deleteDesignation: async () => {},
+      resetDesignations: async () => {},
       refreshSettings: async () => {},
       formatCurrency: (n) => `$${n}`,
       formatDate: (d) => String(d),

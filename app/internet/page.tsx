@@ -27,6 +27,7 @@ import {
   History,
   BarChart3,
   Terminal,
+  ChevronDown,
 } from "lucide-react";
 import Card from "@/components/Card";
 import Modal from "@/components/Modal";
@@ -50,9 +51,20 @@ import { handleFirestoreError, OperationType } from "@/lib/firestore-errors";
 import { cn, matchesSisterConcern, isValidIpv4 } from "@/lib/utils";
 import { downloadCsv } from "@/lib/google-sheets";
 
+interface VendorOption {
+  id: string;
+  name: string;
+  contactPerson?: string;
+  contactName?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+}
+
 interface IspConnection {
   id: string;
   providerName: string;
+  vendorId?: string;
   connectionLabel?: string;
   sisterConcern: string;
   location: string;
@@ -172,7 +184,20 @@ export default function InternetIspPage() {
   const [connections, setConnections] = useState<IspConnection[]>([]);
   const [downtimeLogs, setDowntimeLogs] = useState<IspDowntimeLog[]>([]);
   const [locationsList, setLocationsList] = useState<string[]>([]);
+  const [vendorsList, setVendorsList] = useState<VendorOption[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Quick Vendor Registration from ISP setup
+  const [isNewVendorModalOpen, setIsNewVendorModalOpen] = useState(false);
+  const [savingNewVendor, setSavingNewVendor] = useState(false);
+  const [newVendorForm, setNewVendorForm] = useState({
+    name: "",
+    contactPerson: "",
+    phone: "",
+    email: "",
+    address: "",
+    website: "",
+  });
 
   const [activeTab, setActiveTab] = useState<"connections" | "downtime">("connections");
   const [searchQuery, setSearchQuery] = useState("");
@@ -197,6 +222,7 @@ export default function InternetIspPage() {
   const [savingConn, setSavingConn] = useState(false);
   const [connForm, setConnForm] = useState({
     providerName: "",
+    vendorId: "",
     connectionLabel: "",
     sisterConcern: defaultCompany,
     location: "",
@@ -256,6 +282,7 @@ export default function InternetIspPage() {
           id: d.id,
           ...d.data(),
           sisterConcern: d.data().sisterConcern || defaultCompany,
+          vendorId: d.data().vendorId || "",
           monthlyCost: Number(d.data().monthlyCost) || 0,
           slaTargetPercent: Number(d.data().slaTargetPercent) || 99.5,
         })) as IspConnection[];
@@ -298,10 +325,38 @@ export default function InternetIspPage() {
       setLocationsList(locs);
     });
 
+    const unsubVendors = onSnapshot(
+      collection(db, "vendors"),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              name: String(data.name || "").trim(),
+              contactPerson: String(data.contactPerson || data.contactName || "").trim(),
+              contactName: String(data.contactName || data.contactPerson || "").trim(),
+              phone: String(data.phone || "").trim(),
+              email: String(data.email || "").trim(),
+              address: String(data.address || "").trim(),
+            };
+          })
+          .filter((v) => Boolean(v.name));
+        list.sort((a, b) => a.name.localeCompare(b.name));
+        setVendorsList(list);
+      },
+      (err) => {
+        try {
+          handleFirestoreError(err, OperationType.GET, "vendors");
+        } catch {}
+      }
+    );
+
     return () => {
       unsubConn();
       unsubLogs();
       unsubLocs();
+      unsubVendors();
     };
   }, [user, defaultCompany]);
 
@@ -535,11 +590,59 @@ export default function InternetIspPage() {
     return Object.values(byProvider).sort((a, b) => b.avgUptime - a.avgUptime);
   }, [concernConnections, connectionMetricsMap]);
 
+  // Quick vendor registration handler
+  const handleCreateVendorFromIsp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const vendorName = newVendorForm.name.trim();
+    if (!vendorName) {
+      toast.error("Vendor name required", "Please enter the vendor / ISP provider name.");
+      return;
+    }
+    setSavingNewVendor(true);
+    try {
+      const docRef = await addDoc(collection(db, "vendors"), {
+        name: vendorName,
+        contactPerson: newVendorForm.contactPerson.trim(),
+        contactName: newVendorForm.contactPerson.trim(),
+        phone: newVendorForm.phone.trim(),
+        email: newVendorForm.email.trim(),
+        address: newVendorForm.address.trim(),
+        website: newVendorForm.website.trim(),
+        notes: "Registered via ISP Connection Setup",
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      toast.success("Vendor Registered", `${vendorName} added to vendor registry.`);
+      setConnForm((prev) => ({
+        ...prev,
+        vendorId: docRef.id,
+        providerName: vendorName,
+        nocPhone: prev.nocPhone || newVendorForm.phone.trim(),
+        nocEmail: prev.nocEmail || newVendorForm.email.trim(),
+        accountManager: prev.accountManager || newVendorForm.contactPerson.trim(),
+      }));
+      setIsNewVendorModalOpen(false);
+      setNewVendorForm({
+        name: "",
+        contactPerson: "",
+        phone: "",
+        email: "",
+        address: "",
+        website: "",
+      });
+    } catch (err: any) {
+      toast.error("Failed to register vendor", err?.message);
+    } finally {
+      setSavingNewVendor(false);
+    }
+  };
+
   // Open Add / Edit Connection Modal
   const openAddConnectionModal = () => {
     setEditingConn(null);
     setConnForm({
       providerName: "",
+      vendorId: "",
       connectionLabel: "",
       sisterConcern: activeSisterConcern !== "All" ? activeSisterConcern : defaultCompany,
       location: availableLocations[0] || "",
@@ -564,9 +667,15 @@ export default function InternetIspPage() {
   };
 
   const openEditConnectionModal = (conn: IspConnection) => {
+    const matchedVendor = vendorsList.find(
+      (v) =>
+        (conn.vendorId && v.id === conn.vendorId) ||
+        v.name.toLowerCase() === (conn.providerName || "").trim().toLowerCase()
+    );
     setEditingConn(conn);
     setConnForm({
-      providerName: conn.providerName || "",
+      providerName: conn.providerName || matchedVendor?.name || "",
+      vendorId: conn.vendorId || matchedVendor?.id || "",
       connectionLabel: conn.connectionLabel || "",
       sisterConcern: conn.sisterConcern || defaultCompany,
       location: conn.location || "",
@@ -581,9 +690,9 @@ export default function InternetIspPage() {
       contractExpiry: conn.contractExpiry || "",
       monthlyCost: String(conn.monthlyCost || ""),
       slaTargetPercent: String(conn.slaTargetPercent || "99.5"),
-      nocPhone: conn.nocPhone || "",
-      nocEmail: conn.nocEmail || "",
-      accountManager: conn.accountManager || "",
+      nocPhone: conn.nocPhone || (matchedVendor?.phone || ""),
+      nocEmail: conn.nocEmail || (matchedVendor?.email || ""),
+      accountManager: conn.accountManager || (matchedVendor?.contactPerson || matchedVendor?.contactName || ""),
       status: conn.status || "Active",
       notes: conn.notes || "",
     });
@@ -592,7 +701,19 @@ export default function InternetIspPage() {
 
   const handleSaveConnection = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!connForm.providerName.trim() || !connForm.location.trim()) return;
+    const matchedVendor = vendorsList.find(
+      (v) =>
+        (connForm.vendorId && v.id === connForm.vendorId) ||
+        v.name.toLowerCase() === connForm.providerName.trim().toLowerCase()
+    );
+    if (!matchedVendor && (!editingConn || !connForm.providerName.trim())) {
+      toast.error("Vendor Required", "Please select a registered Vendor from the Vendor Registry or register a new vendor first.");
+      return;
+    }
+    if (!connForm.location.trim()) {
+      toast.error("Required fields missing", "Please enter or select the Office / Branch location.");
+      return;
+    }
     if (connForm.publicIp.trim() && !isValidIpv4(connForm.publicIp)) {
       toast.error("Invalid Public IP", "Please enter all 4 IPv4 octets between 0 and 255 (e.g. 103.145.22.10).");
       return;
@@ -619,7 +740,8 @@ export default function InternetIspPage() {
         : existingHistory;
 
       const payload = {
-        providerName: connForm.providerName.trim(),
+        providerName: matchedVendor ? matchedVendor.name : connForm.providerName.trim(),
+        vendorId: matchedVendor ? matchedVendor.id : (connForm.vendorId || null),
         connectionLabel: connForm.connectionLabel.trim(),
         sisterConcern: connForm.sisterConcern || defaultCompany,
         location: connForm.location.trim(),
@@ -1733,6 +1855,51 @@ export default function InternetIspPage() {
               </button>
             </div>
 
+            {/* Linked Vendor Details */}
+            {(() => {
+              const matchedVendor = vendorsList.find(
+                (v) =>
+                  (drawerConnection.vendorId && v.id === drawerConnection.vendorId) ||
+                  v.name.toLowerCase() === (drawerConnection.providerName || "").trim().toLowerCase()
+              );
+              return (
+                <div className="p-3.5 bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 rounded-xl space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                      <Building2 size={14} className="text-mainetti-800 dark:text-rose-400" />
+                      <span>Linked Vendor: {drawerConnection.providerName}</span>
+                    </span>
+                    <Link
+                      href="/vendors"
+                      className="text-[11px] font-bold text-mainetti-800 dark:text-rose-400 hover:underline inline-flex items-center gap-0.5"
+                    >
+                      Vendor Directory →
+                    </Link>
+                  </div>
+                  {matchedVendor ? (
+                    <div className="text-[11px] text-gray-600 dark:text-slate-300 space-y-0.5">
+                      {matchedVendor.contactPerson && (
+                        <p>Contact / Account Manager: <span className="font-semibold">{matchedVendor.contactPerson}</span></p>
+                      )}
+                      {matchedVendor.phone && (
+                        <p>Phone: <span className="font-semibold font-mono">{matchedVendor.phone}</span></p>
+                      )}
+                      {matchedVendor.email && (
+                        <p>Email: <span className="font-semibold">{matchedVendor.email}</span></p>
+                      )}
+                      {matchedVendor.address && (
+                        <p className="text-gray-400">{matchedVendor.address}</p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                      Legacy ISP name. Click Edit Connection to link with an official registered vendor record.
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
+
             {/* Key Specs */}
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 bg-gray-50 dark:bg-slate-800/70 rounded-xl">
@@ -1926,17 +2093,103 @@ export default function InternetIspPage() {
         <form onSubmit={handleSaveConnection} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             <div className="space-y-1">
-              <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
-                ISP Provider Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={connForm.providerName}
-                onChange={(e) => setConnForm({ ...connForm, providerName: e.target.value })}
-                placeholder="e.g. Link3, Amber IT, Dot Internet"
-                className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold focus:bg-white focus:ring-2 focus:ring-mainetti-800 outline-none"
-              />
+              <div className="flex items-center justify-between">
+                <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <Building2 size={12} className="text-mainetti-800 dark:text-rose-400" />
+                  ISP Provider (Vendor Registry) *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewVendorForm({
+                      name: "",
+                      contactPerson: "",
+                      phone: "",
+                      email: "",
+                      address: "",
+                      website: "",
+                    });
+                    setIsNewVendorModalOpen(true);
+                  }}
+                  className="text-[10.5px] font-bold text-mainetti-800 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus size={11} />
+                  + Register Vendor
+                </button>
+              </div>
+              <div className="relative">
+                <select
+                  required
+                  value={
+                    connForm.vendorId ||
+                    vendorsList.find((v) => v.name.toLowerCase() === connForm.providerName.toLowerCase())?.id ||
+                    (connForm.providerName ? "__legacy__" : "")
+                  }
+                  onChange={(e) => {
+                    const selectedId = e.target.value;
+                    if (selectedId === "__new__") {
+                      setNewVendorForm({
+                        name: "",
+                        contactPerson: "",
+                        phone: "",
+                        email: "",
+                        address: "",
+                        website: "",
+                      });
+                      setIsNewVendorModalOpen(true);
+                      return;
+                    }
+                    if (selectedId === "__legacy__") {
+                      return;
+                    }
+                    const v = vendorsList.find((item) => item.id === selectedId);
+                    if (v) {
+                      setConnForm((prev) => ({
+                        ...prev,
+                        vendorId: v.id,
+                        providerName: v.name,
+                        nocPhone: prev.nocPhone || v.phone || "",
+                        nocEmail: prev.nocEmail || v.email || "",
+                        accountManager: prev.accountManager || v.contactPerson || v.contactName || "",
+                      }));
+                    } else {
+                      setConnForm((prev) => ({ ...prev, vendorId: "", providerName: "" }));
+                    }
+                  }}
+                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none appearance-none cursor-pointer pr-9"
+                >
+                  <option value="">-- Select Registered Vendor / ISP Provider * --</option>
+                  {connForm.providerName &&
+                    !connForm.vendorId &&
+                    !vendorsList.some((v) => v.name.toLowerCase() === connForm.providerName.toLowerCase()) && (
+                      <option value="__legacy__">{connForm.providerName} (Unregistered Legacy ISP)</option>
+                    )}
+                  {vendorsList.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name} {v.contactPerson ? `· ${v.contactPerson}` : ""} {v.phone ? `(${v.phone})` : ""}
+                    </option>
+                  ))}
+                  <option value="__new__">+ Register New Vendor / ISP Company...</option>
+                </select>
+                <ChevronDown
+                  size={15}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                />
+              </div>
+
+              {connForm.providerName ? (
+                <div className="flex items-center gap-1.5 pt-0.5 text-[10.5px] text-emerald-600 dark:text-emerald-400 font-medium">
+                  <Check size={12} className="shrink-0" />
+                  <span className="truncate">
+                    Linked Vendor: <strong>{connForm.providerName}</strong>
+                    {connForm.vendorId ? " (ID Linked)" : ""}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                  ISP Provider must be selected from the Vendor list or registered as a new vendor.
+                </p>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -2183,6 +2436,121 @@ export default function InternetIspPage() {
               className="px-6 py-2.5 bg-mainetti-800 hover:bg-mainetti-900 text-white rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50"
             >
               {savingConn ? "Saving..." : editingConn ? "Update Connection" : "Save ISP Connection"}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* QUICK REGISTER VENDOR MODAL */}
+      <Modal
+        isOpen={isNewVendorModalOpen}
+        onClose={() => setIsNewVendorModalOpen(false)}
+        title="Register New ISP Vendor"
+      >
+        <form onSubmit={handleCreateVendorFromIsp} className="space-y-3.5">
+          <p className="text-xs text-gray-600 dark:text-slate-300">
+            Register this ISP or telecommunications provider in the Vendor database. It will immediately be linked to this connection.
+          </p>
+
+          <div className="space-y-1">
+            <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+              Vendor / ISP Company Name *
+            </label>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={newVendorForm.name}
+              onChange={(e) => setNewVendorForm({ ...newVendorForm, name: e.target.value })}
+              placeholder="e.g. Link3 Technologies Ltd., Amber IT Ltd., Carnival Internet"
+              className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+                Account Manager / Contact Person
+              </label>
+              <input
+                type="text"
+                value={newVendorForm.contactPerson}
+                onChange={(e) => setNewVendorForm({ ...newVendorForm, contactPerson: e.target.value })}
+                placeholder="e.g. Tanvir Hasan"
+                className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+                Support / NOC Phone
+              </label>
+              <input
+                type="text"
+                value={newVendorForm.phone}
+                onChange={(e) => setNewVendorForm({ ...newVendorForm, phone: e.target.value })}
+                placeholder="e.g. +880 9678-123456"
+                className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+                Support / Billing Email
+              </label>
+              <input
+                type="email"
+                value={newVendorForm.email}
+                onChange={(e) => setNewVendorForm({ ...newVendorForm, email: e.target.value })}
+                placeholder="e.g. noc@link3.net"
+                className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+                Website
+              </label>
+              <input
+                type="text"
+                value={newVendorForm.website}
+                onChange={(e) => setNewVendorForm({ ...newVendorForm, website: e.target.value })}
+                placeholder="https://www.link3.net"
+                className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[10.5px] font-black text-gray-500 uppercase tracking-wider">
+              Office Address
+            </label>
+            <input
+              type="text"
+              value={newVendorForm.address}
+              onChange={(e) => setNewVendorForm({ ...newVendorForm, address: e.target.value })}
+              placeholder="e.g. Gulshan-1, Dhaka 1212"
+              className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-slate-800/80 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-mainetti-800 outline-none"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2 border-t border-gray-100 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setIsNewVendorModalOpen(false)}
+              className="px-4 py-2 text-xs font-bold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingNewVendor}
+              className="px-4 py-2 bg-mainetti-800 hover:bg-mainetti-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {savingNewVendor && <Loader2 size={13} className="animate-spin" />}
+              <span>Save &amp; Link Vendor</span>
             </button>
           </div>
         </form>

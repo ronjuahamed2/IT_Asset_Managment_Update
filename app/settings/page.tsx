@@ -51,6 +51,7 @@ import { useSettings } from "@/context/SettingsContext";
 import UserManagement from "@/components/UserManagement";
 import LocationManagement from "@/components/LocationManagement";
 import DepartmentManagement from "@/components/DepartmentManagement";
+import DesignationManagement from "@/components/DesignationManagement";
 import SisterConcernManagement from "@/components/SisterConcernManagement";
 import CategoryManagement from "@/components/CategoryManagement";
 import { useSearchParams } from "next/navigation";
@@ -69,6 +70,7 @@ type SettingsTabId =
   | "categories"
   | "locations"
   | "departments"
+  | "designations"
   | "users"
   | "security"
   | "notifications"
@@ -81,6 +83,7 @@ const VALID_TABS: SettingsTabId[] = [
   "categories",
   "locations",
   "departments",
+  "designations",
   "users",
   "security",
   "notifications",
@@ -132,6 +135,13 @@ const SETTINGS_NAV_ITEMS: SettingsNavItem[] = [
     label: "Departments",
     description: "Teams & divisions",
     icon: Briefcase,
+    group: "Organization",
+  },
+  {
+    id: "designations",
+    label: "Designations",
+    description: "Predefined employee roles",
+    icon: Tag,
     group: "Organization",
   },
   {
@@ -1111,6 +1121,7 @@ function SettingsContent() {
           {activeTab === "categories" && canAccessSettings && <CategoryManagement />}
           {activeTab === "locations" && canAccessSettings && <LocationManagement />}
           {activeTab === "departments" && canAccessSettings && <DepartmentManagement />}
+          {activeTab === "designations" && canAccessSettings && <DesignationManagement />}
 
           {/* USERS & PERMISSIONS MATRIX */}
           {activeTab === "users" && canAccessUsers && <UserManagement />}
